@@ -33,6 +33,7 @@ var gold_label: Label = null
 var encounter_index := 0
 var _advancing := false
 var _boss_started := false
+var _run_ended := false
 
 
 func _ready() -> void:
@@ -40,8 +41,7 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_on_viewport_resized)
 
 	player = ActorFactory.spawn_player(self, grid)
-	GameManager.reset_run(_player_book())
-	deck.setup(_player_book())
+	_resume_or_begin_run()
 	deck.queue_changed.connect(_on_deck_queue_changed)
 	_build_gold_label()
 
@@ -65,13 +65,32 @@ func _ready() -> void:
 	hud.enemies = director.enemies
 	add_child(hud)
 
-	_start_encounter(0)
+	if GameManager.run_encounter >= ENCOUNTERS.size():
+		_start_boss()
+	else:
+		_start_encounter(GameManager.run_encounter)
+
+
+func _resume_or_begin_run() -> void:
+	## A saved run continues at its fight, with its gold and its words.
+	if not GameManager.continue_run(_player_book()):
+		GameManager.begin_run(_player_book())
+		return
+	if GameManager.run_health > 0 and is_instance_valid(player):
+		player.set("health", GameManager.run_health)
+
+
+func _save_run() -> void:
+	if is_instance_valid(player):
+		GameManager.run_health = int(player.get("health"))
+	GameManager.save_progress()
 
 
 # ---------------------------------------------------------------
 # ENCOUNTERS
 # ---------------------------------------------------------------
 func _start_encounter(index: int) -> void:
+	encounter_index = index
 	for enemy in director.enemies:
 		if is_instance_valid(enemy):
 			enemy.queue_free()
@@ -90,6 +109,8 @@ func _start_encounter(index: int) -> void:
 
 	hud.banner_text = "FIGHT %d/%d - %s" % [index + 1, ENCOUNTERS.size(), ENCOUNTERS[index]["place"]]
 	_redraw()
+	GameManager.run_encounter = index
+	_save_run()
 
 
 func _on_encounter_cleared() -> void:
@@ -125,6 +146,8 @@ func _show_shop() -> void:
 	shop = ShopOverlay.open(self, _catalog(), _player_book())
 	await shop.closed
 	shop = null
+	GameManager.run_encounter = encounter_index + 1
+	_save_run()
 
 
 func _start_boss() -> void:
@@ -151,6 +174,8 @@ func _start_boss() -> void:
 	director.phase = BattleDirector.Phase.BOSS
 	director.input_locked = false
 	_redraw()
+	GameManager.run_encounter = ENCOUNTERS.size()
+	_save_run()
 
 
 func _grant_word() -> WordStats:
@@ -307,6 +332,13 @@ func _handle_mouse(event: InputEventMouseButton) -> void:
 			deck.unqueue_tile(i)
 			_redraw()
 			return
+
+
+func _process(_delta: float) -> void:
+	## The run is over: a new one starts from the first fight, but the tutorial stays done.
+	if director != null and not _run_ended and director.phase == BattleDirector.Phase.ENDED:
+		_run_ended = true
+		GameManager.end_run()
 
 
 func _is_key_press(event: InputEvent, keycode: Key) -> bool:

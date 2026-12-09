@@ -127,6 +127,7 @@ func setup_step(step: Step) -> void:
 			hud.show_hand = true
 		Step.COMPLETED:
 			_set_message("TUTORIEL TERMINÉ ! Appuyez sur [ENTRÉE] pour lancer le jeu.")
+			GameManager.finish_tutorial()
 	_redraw()
 
 

@@ -29,7 +29,7 @@ Note: the Google Doc opens read-only for me, so this file holds the comments.
 | 5.2 Levels | Done (first version) | Tutorial of 5 steps (`Scene/level_tutorial.tscn`), then the run level with 3 places and the boss. |
 | 6.1 Visual style | Partial | Green sketch art for the Librarian and the boss, sepia library background, code VFX (rings, sparks, numbers). |
 | 6.2 UI/UX | Partial | Main menu, tutorial banner, battle HUD (cards, queue, hearts, gold), shop, end overlay. |
-| 7.3 Save system | Not started | Nothing is saved. A reload starts a new run. |
+| 7.3 Save system | Done (first version) | `user://run_save.cfg` keeps the tutorial flag, the gold, the owned words, the health and the fight number. The menu goes straight to the run when the tutorial is done. A run that ends starts again from fight 1. |
 
 ### Where the new code is
 
@@ -65,7 +65,7 @@ Note: the Google Doc opens read-only for me, so this file holds the comments.
 
 ### Milestone B - the run layer (about 3 weeks)
 
-1. **Save the run.** One `.sav` file in `user://` with gold, owned words and the encounter. Load it from the menu "Continue".
+1. **Save the run - done (first version).** The save is in `user://run_save.cfg` and the menu continues the run with no "Continue" button yet. Next step: a separate Continue button, and one save slot per profile.
 2. **Lexicon and pages.** A menu that lists owned words, with locked words shown as abbreviations.
 3. **Shelf progression.** The library shelves fill with books for each unlocked word, and the background gets warmer. This is the doc's main visual promise.
 4. **Death screen.** The door closes and opens again, with one line that changes each run.
