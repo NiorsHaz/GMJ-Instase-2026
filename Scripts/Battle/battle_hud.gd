@@ -114,16 +114,23 @@ func _draw_hand() -> void:
 		var font_size := _font_for(rect)
 		draw_rect(rect, tile.tile_color, true)
 		draw_rect(rect, Color.WHITE, false, 2.0)
-		var name_y := 0.3 if show_hand_stats else 0.5
+		var name_y := 0.12 if show_hand_stats else 0.5
 		var name_pos := rect.position + Vector2(rect.size.x * 0.08, rect.size.y * name_y)
 		draw_string(font, name_pos, tile.tile_name, HORIZONTAL_ALIGNMENT_LEFT, rect.size.x * 0.84, font_size, Color.WHITE)
 		if not show_hand_stats:
 			continue
 		var left := rect.position.x + rect.size.x * 0.08
 		var width := rect.size.x * 0.84
-		draw_string(font, Vector2(left, rect.position.y + rect.size.y * 0.5), "Damage : " + str(tile.damage), HORIZONTAL_ALIGNMENT_LEFT, width, font_size, Color.WHITE)
-		draw_string(font, Vector2(left, rect.position.y + rect.size.y * 0.7), "Range : " + str(tile.range_distance), HORIZONTAL_ALIGNMENT_LEFT, width, font_size, Color.WHITE)
-		draw_string(font, Vector2(left, rect.position.y + rect.size.y * 0.9), "CD : " + str(tile.cooldown_max), HORIZONTAL_ALIGNMENT_LEFT, width, font_size, Color.WHITE)
+		var small := maxi(font_size - 3, 8)
+		# Type line under the name.
+		if tile.word_type != "":
+			draw_string(font, Vector2(left, rect.position.y + rect.size.y * 0.28), tile.word_type, HORIZONTAL_ALIGNMENT_LEFT, width, small, Color(0.95, 0.85, 0.5))
+		draw_string(font, Vector2(left, rect.position.y + rect.size.y * 0.40), "Damage : " + str(tile.damage), HORIZONTAL_ALIGNMENT_LEFT, width, font_size, Color.WHITE)
+		draw_string(font, Vector2(left, rect.position.y + rect.size.y * 0.56), "Range : " + str(tile.range_distance), HORIZONTAL_ALIGNMENT_LEFT, width, font_size, Color.WHITE)
+		draw_string(font, Vector2(left, rect.position.y + rect.size.y * 0.72), "CD : " + str(tile.cooldown_max), HORIZONTAL_ALIGNMENT_LEFT, width, font_size, Color.WHITE)
+		# Description at the bottom, clipped to the card width.
+		if tile.word_desc != "":
+			draw_string(font, Vector2(left, rect.position.y + rect.size.y * 0.90), tile.word_desc, HORIZONTAL_ALIGNMENT_LEFT, width, small, Color(0.75, 0.75, 0.75))
 	if not deck.draw_pile.is_empty():
 		var text_pos := Vector2(layout.screen.x * layout.hand_x, layout.screen.y * (layout.hand_y + LevelLayout.HAND_ROWS * layout.hand_step))
 		draw_string(font, text_pos, "Deck : " + str(deck.draw_pile.size()), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)
