@@ -185,6 +185,7 @@ func _start_boss() -> void:
 		director.end_game(true)
 		return
 	director.register_enemy(boss)
+	encounter_index = LEVELS.size()
 	if boss.has_signal("health_changed"):
 		boss.health_changed.connect(_on_boss_health_changed)
 	_on_boss_health_changed(int(boss.get("health")), int(boss.get("max_health")))
