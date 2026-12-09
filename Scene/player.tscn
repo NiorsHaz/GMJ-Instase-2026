@@ -7,15 +7,19 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_58ae2"]
 atlas = ExtResource("5_ivevv")
-region = Rect2(1181, 1181, 1181, 1181)
+region = Rect2(0, 1331, 847, 1031)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ivevv"]
 atlas = ExtResource("5_ivevv")
-region = Rect2(1181, 0, 1181, 1181)
+region = Rect2(1347, 1331, 847, 1031)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_r6jsd"]
 atlas = ExtResource("5_ivevv")
-region = Rect2(2362, 0, 1181, 1181)
+region = Rect2(1347, 0, 847, 1031)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p6qlh"]
+atlas = ExtResource("5_ivevv")
+region = Rect2(2694, 0, 847, 1031)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_r6jsd"]
 animations = [{
@@ -23,8 +27,8 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_58ae2")
 }],
-"loop": 0,
-"name": &"die",
+"loop": 1,
+"name": &"chant",
 "speed": 5.0
 }, {
 "frames": [{
@@ -32,12 +36,20 @@ animations = [{
 "texture": SubResource("AtlasTexture_ivevv")
 }],
 "loop": 0,
-"name": &"hurt",
+"name": &"die",
 "speed": 5.0
 }, {
 "frames": [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_r6jsd")
+}],
+"loop": 0,
+"name": &"hurt",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_p6qlh")
 }],
 "loop": 1,
 "name": &"idle",
@@ -59,6 +71,7 @@ stats = SubResource("Resource_q1uoi")
 position = Vector2(0, 9.4)
 scale = Vector2(0.12, 0.12)
 sprite_frames = SubResource("SpriteFrames_r6jsd")
+animation = &"hurt"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=361133972]
 shape = SubResource("CircleShape2D_evsvj")
