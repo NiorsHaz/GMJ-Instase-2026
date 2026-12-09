@@ -79,7 +79,7 @@ func plan_next_action(player: Node2D) -> void:
 		planned_action = "ATTACK"
 		HitFlash.start_blink(animation)
 		var attacks = ["ATTACK_QUICK", "ATTACK_QUICK", "ATTACK_HEAVY"]
-		planned_attack_type = attacks[(_turn_counter / 2) % attacks.size()]
+		planned_attack_type = attacks[int(_turn_counter / 2) % attacks.size()]
 		print("Boss planifie : ATTACK (", planned_attack_type, ")")
 		return
 	planned_action = "MOVE"
