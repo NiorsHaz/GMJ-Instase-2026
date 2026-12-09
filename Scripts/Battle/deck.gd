@@ -8,6 +8,9 @@ const FALLBACK_HAND_SIZE := 3
 const DEFAULT_HAND_SIZE := 4
 const FALLBACK_COOLDOWN := 2
 
+## Emitted when a card enters or leaves the queue, or when the hand changes.
+signal queue_changed
+
 var hand: Array[ActionTile] = []
 var queue: Array[ActionTile] = []
 var cooldowns: Array[ActionTile] = []
@@ -17,6 +20,7 @@ func clear() -> void:
 	hand.clear()
 	queue.clear()
 	cooldowns.clear()
+	queue_changed.emit()
 
 
 func setup(book: Bookstats, hand_size: int = DEFAULT_HAND_SIZE) -> void:
@@ -47,6 +51,7 @@ func queue_tile(hand_index: int) -> bool:
 	var tile := hand[hand_index]
 	hand.remove_at(hand_index)
 	queue.append(tile)
+	queue_changed.emit()
 	return true
 
 
@@ -56,6 +61,7 @@ func unqueue_tile(queue_index: int) -> bool:
 	var tile := queue[queue_index]
 	queue.remove_at(queue_index)
 	hand.append(tile)
+	queue_changed.emit()
 	return true
 
 
@@ -63,6 +69,7 @@ func take_queue() -> Array[ActionTile]:
 	## Hands the queued cards out and empties the queue.
 	var tiles: Array[ActionTile] = queue.duplicate()
 	queue.clear()
+	queue_changed.emit()
 	return tiles
 
 

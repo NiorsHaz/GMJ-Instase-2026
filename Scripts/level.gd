@@ -27,6 +27,7 @@ func _ready() -> void:
 
 	player = ActorFactory.spawn_player(self, grid)
 	deck.setup(_player_book())
+	deck.queue_changed.connect(_on_deck_queue_changed)
 
 	director = BattleDirector.new()
 	director.name = "BattleDirector"
@@ -90,6 +91,15 @@ func _on_viewport_resized() -> void:
 func _redraw() -> void:
 	if is_instance_valid(hud):
 		hud.queue_redraw()
+
+
+func _on_deck_queue_changed() -> void:
+	## Picking cards: the player chants while a card is selected, and idles otherwise.
+	if not is_instance_valid(player):
+		return
+	var resting := "idle" if deck.queue.is_empty() else "chant"
+	player.call("set_rest_animation", resting)
+	player.call("play_animation", resting)
 
 
 # ---------------------------------------------------------------
