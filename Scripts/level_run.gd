@@ -199,7 +199,7 @@ func _grant_word() -> WordStats:
 func _refill_hand() -> void:
 	## Every word the player owns is in the deck. The hand shows a few of them.
 	var book := _player_book()
-	deck.setup(book, Deck.DEFAULT_HAND_SIZE)
+	deck.setup(book)
 
 
 func _on_enemy_defeated(enemy: Node2D) -> void:

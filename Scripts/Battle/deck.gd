@@ -35,7 +35,7 @@ func setup(book: Bookstats, wanted_hand_size: int = DEFAULT_HAND_SIZE) -> void:
 	clear()
 	if wanted_hand_size <= 0:
 		wanted_hand_size = DEFAULT_HAND_SIZE
-	hand_size = maxi(wanted_hand_size, 1)
+	hand_size = wanted_hand_size
 	var words: Array[WordStats] = []
 	if book != null:
 		words = book.get_words()
