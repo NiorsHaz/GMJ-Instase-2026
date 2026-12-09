@@ -121,6 +121,7 @@ func _on_encounter_cleared() -> void:
 	GameManager.add_gold(GOLD_PER_CLEAR)
 	_heal_player(HEAL_PER_CLEAR)
 	var word := _grant_word()
+	_save_run()
 	var banner := "FIGHT WON  +%d gold" % GOLD_PER_CLEAR
 	if word != null:
 		banner += "  +%s" % word.name
