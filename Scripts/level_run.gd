@@ -1,6 +1,6 @@
 extends Node2D
 
-## The complete level: three fights, a shop after each one, then the boss.
+## The complete level: 7 levels (5 fights and 2 shops), then the boss.
 ## It uses the same parts as the other levels: grid, layout, deck, director, hud.
 ## Gold comes from the enemies, and only this level spends it.
 
@@ -92,7 +92,7 @@ func _save_run() -> void:
 
 
 # ---------------------------------------------------------------
-# ENCOUNTERS
+# LEVELS
 # ---------------------------------------------------------------
 func _start_level(index: int) -> void:
 	encounter_index = index
