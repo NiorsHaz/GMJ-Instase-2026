@@ -41,9 +41,7 @@ func setup(book: Bookstats, wanted_hand_size: int = DEFAULT_HAND_SIZE) -> void:
 		words = book.get_words()
 		words.shuffle()
 	for word in words:
-		var cooldown := word.cooldown
-		if cooldown <= 0:
-			cooldown = FALLBACK_COOLDOWN
+		var cooldown := word.cooldown if word.cooldown > 0 else FALLBACK_COOLDOWN
 		draw_pile.append(ActionTile.new(word.name, Color.RED, word.damage, word.range, cooldown))
 	draw_hand()
 
@@ -52,12 +50,9 @@ func draw_hand() -> void:
 	## Moves cards from the draw pile to the hand until the hand is full.
 	if draw_pile.is_empty():
 		return
-	var moved := false
 	while hand.size() < hand_size and not draw_pile.is_empty():
 		hand.append(draw_pile.pop_front())
-		moved = true
-	if moved:
-		queue_changed.emit()
+	queue_changed.emit()
 
 
 func add_tile(tile: ActionTile) -> void:
@@ -65,24 +60,22 @@ func add_tile(tile: ActionTile) -> void:
 		hand.append(tile)
 
 
-func queue_tile(hand_index: int) -> bool:
+func queue_tile(hand_index: int) -> void:
 	if hand_index < 0 or hand_index >= hand.size():
-		return false
+		return
 	var tile := hand[hand_index]
 	hand.remove_at(hand_index)
 	queue.append(tile)
 	queue_changed.emit()
-	return true
 
 
-func unqueue_tile(queue_index: int) -> bool:
+func unqueue_tile(queue_index: int) -> void:
 	if queue_index < 0 or queue_index >= queue.size():
-		return false
+		return
 	var tile := queue[queue_index]
 	queue.remove_at(queue_index)
 	hand.append(tile)
 	queue_changed.emit()
-	return true
 
 
 func take_queue() -> Array[ActionTile]:
