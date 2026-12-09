@@ -15,7 +15,7 @@ Note: the Google Doc opens read-only for me, so this file holds the comments.
 | 1.2 Genre | Done | Roguelike, 2D, deckbuilder, turn-based. |
 | 1.3 Platform | Done | PC, Godot 4.7, compatibility renderer. |
 | 2 Story and setting | Not started | No dialogue, no cutscenes, no Concise fight dialogue. |
-| 3.1 Core loop | Done (first version) | Fight -> gold and a new word -> shop -> next fight -> boss. `Scene/level_run.tscn` runs 3 fights, a shop after each one, then the boss. |
+| 3.1 Core loop | Done (first version) | Fight -> gold and a new word -> next fight or a shop level -> boss. `Scene/level_run.tscn` runs 7 levels (5 fights and 2 shops as their own levels), then the boss. |
 | 3.3 Core mechanics | Partial | Move on a 6 cell line, select cards into a queue, range and facing decide hits, cooldowns, enemy stun field (not used by any card yet). The hand holds 4 cards. Every other owned word waits in the draw pile, and used cards go to the cooldown pile, then back to the draw pile. |
 | 3.4 Controls | Done | Arrows move, Enter turns the Librarian, E or right click runs the turn, left click selects or removes a card, R restarts after the end. |
 | 3.5 Win / loss | Done | All enemies plus the boss down = victory. 0 PV = game over. |
@@ -33,7 +33,7 @@ Note: the Google Doc opens read-only for me, so this file holds the comments.
 
 ### Where the new code is
 
-- `Scene/level_run.tscn` + `Scripts/level_run.gd`: the complete level. 3 fights, a shop after each one, then the boss.
+- `Scene/level_run.tscn` + `Scripts/level_run.gd`: the complete level. 7 levels (5 fights and 2 shops as their own levels), then the boss.
 - `Scripts/UI/shop_overlay.gd`: the shop. Offers 3 words the player does not own, for gold. A bought word goes into the run and into the book at once.
 - `Scripts/Autoloads/GameManager.gd`: the run state (gold, owned words) shared between scenes.
 - `Resources/Books/WordCatalog.tres`: 10 words with stats and prices.

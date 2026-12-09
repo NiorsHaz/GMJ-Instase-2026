@@ -4,10 +4,14 @@ extends Node2D
 ## It uses the same parts as the other levels: grid, layout, deck, director, hud.
 ## Gold comes from the enemies, and only this level spends it.
 
-const ENCOUNTERS := [
-	{"enemies": 2, "place": "The Forgotten Library", "reward": 3},
-	{"enemies": 3, "place": "The Thread District", "reward": 5},
-	{"enemies": 3, "place": "The White Zones", "reward": 7},
+const LEVELS := [
+	{"type": "fight", "enemies": 2, "place": "The Forgotten Library", "reward": 3},
+	{"type": "fight", "enemies": 3, "place": "The Thread District", "reward": 5},
+	{"type": "shop", "place": "The Lantern Market"},
+	{"type": "fight", "enemies": 3, "place": "The White Zones", "reward": 7},
+	{"type": "fight", "enemies": 4, "place": "The Inkwell", "reward": 9},
+	{"type": "shop", "place": "The Quiet Shelf"},
+	{"type": "fight", "enemies": 4, "place": "The Final Chapter", "reward": 10},
 ]
 const BOSS_LINES := ["Words are heavy.", "Words are.", "Words.", "W."]
 const GOLD_PER_KILL := 10
@@ -66,10 +70,10 @@ func _ready() -> void:
 	hud.enemies = director.enemies
 	add_child(hud)
 
-	if GameManager.run_encounter >= ENCOUNTERS.size():
+	if GameManager.run_encounter >= LEVELS.size():
 		_start_boss()
 	else:
-		_start_encounter(GameManager.run_encounter)
+		_start_level(GameManager.run_encounter)
 
 
 func _resume_or_begin_run() -> void:
@@ -90,13 +94,12 @@ func _save_run() -> void:
 # ---------------------------------------------------------------
 # ENCOUNTERS
 # ---------------------------------------------------------------
-func _start_encounter(index: int) -> void:
+func _start_level(index: int) -> void:
 	encounter_index = index
 	for enemy in director.enemies:
 		if is_instance_valid(enemy):
 			enemy.queue_free()
 	director.enemies.clear()
-	director.begin_encounter()
 	_refill_hand()
 
 	if is_instance_valid(player):
@@ -104,14 +107,40 @@ func _start_encounter(index: int) -> void:
 		player.set("facing_direction", 1)
 	GridOccupancy.sync(grid, player, director.enemies)
 
-	var count := int(ENCOUNTERS[index]["enemies"])
+	var level = LEVELS[index]
+	if level.get("type", "fight") == "shop":
+		hud.banner_text = "SHOP - %s" % level["place"]
+		_redraw()
+		GameManager.run_encounter = index
+		_save_run()
+		shop = ShopOverlay.open(self, _catalog(), _player_book())
+		shop.closed.connect(_on_shop_closed, CONNECT_ONE_SHOT)
+		return
+
+	var count := int(level["enemies"])
 	for enemy in ActorFactory.spawn_enemies(self, grid, count):
 		director.register_enemy(enemy)
 
-	hud.banner_text = "FIGHT %d/%d - %s" % [index + 1, ENCOUNTERS.size(), ENCOUNTERS[index]["place"]]
+	hud.banner_text = "FIGHT %d/%d - %s" % [_fight_number(index), _total_fights(), level["place"]]
 	_redraw()
 	GameManager.run_encounter = index
 	_save_run()
+	director.begin_encounter()
+	_advancing = false
+
+
+func _on_shop_closed() -> void:
+	shop = null
+	await _advance_to_next()
+
+
+func _advance_to_next() -> void:
+	encounter_index += 1
+	if encounter_index >= LEVELS.size():
+		await _start_boss()
+		_advancing = false
+		return
+	_start_level(encounter_index)
 
 
 func _on_encounter_cleared() -> void:
@@ -132,24 +161,7 @@ func _on_encounter_cleared() -> void:
 	await get_tree().create_timer(SHOP_DELAY).timeout
 	if not is_inside_tree():
 		return
-
-	if encounter_index + 1 < ENCOUNTERS.size():
-		await _show_shop()
-		encounter_index += 1
-		if not is_inside_tree():
-			return
-		_start_encounter(encounter_index)
-	else:
-		await _start_boss()
-	_advancing = false
-
-
-func _show_shop() -> void:
-	shop = ShopOverlay.open(self, _catalog(), _player_book())
-	await shop.closed
-	shop = null
-	GameManager.run_encounter = encounter_index + 1
-	_save_run()
+	await _advance_to_next()
 
 
 func _start_boss() -> void:
@@ -179,8 +191,9 @@ func _start_boss() -> void:
 	director.phase = BattleDirector.Phase.BOSS
 	director.input_locked = false
 	_redraw()
-	GameManager.run_encounter = ENCOUNTERS.size()
+	GameManager.run_encounter = LEVELS.size()
 	_save_run()
+	_advancing = false
 
 
 func _on_boss_health_changed(current: int, max_hp: int) -> void:
@@ -208,8 +221,10 @@ func _grant_word() -> WordStats:
 		return null
 	# Fixed reward for this place.
 	var reward_id := 0
-	if encounter_index >= 0 and encounter_index < ENCOUNTERS.size():
-		reward_id = int(ENCOUNTERS[encounter_index].get("reward", 0))
+	if encounter_index >= 0 and encounter_index < LEVELS.size():
+		var level = LEVELS[encounter_index]
+		if level.get("type", "fight") == "fight":
+			reward_id = int(level.get("reward", 0))
 	var word: WordStats = null
 	if reward_id > 0:
 		word = catalog.find_by_id(reward_id)
@@ -227,6 +242,23 @@ func _grant_word() -> WordStats:
 	var found: WordStats = pool.pick_random()
 	GameManager.own(found, book)
 	return found
+
+
+func _fight_number(index: int) -> int:
+	## Which fight this level is, counting only fight levels.
+	var n := 0
+	for i in range(index + 1):
+		if LEVELS[i].get("type", "fight") == "fight":
+			n += 1
+	return n
+
+
+func _total_fights() -> int:
+	var n := 0
+	for level in LEVELS:
+		if level.get("type", "fight") == "fight":
+			n += 1
+	return n
 
 
 func _refill_hand() -> void:
