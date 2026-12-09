@@ -1,45 +1,49 @@
-# res://Scripts/Autoloads/GameManager.gd
 extends Node
 
-# --- SIGNAUX ---
-# L'UI écoutera ces signaux pour se mettre à jour automatiquement
-signal money_changed(new_amount: int)
-signal inventory_changed
-signal purchase_success(item: ShopItem)
-signal purchase_failed(reason: String)
+## Run state shared by every scene: gold, owned words and the encounter.
+## A run starts again from the menu, so nothing here survives the process.
 
-# --- DONNÉES DU JOUEUR ---
-var player_money: int = 999999999 # Comme sur ton dessin !
-var inventory: Dictionary = {}    # Format: { "NomObjet": Quantité }
+signal gold_changed(gold: int)
+signal words_changed
 
-# --- LOGIQUE D'ACHAT ---
-func buy_item(item: ShopItem) -> bool:
-	if item == null:
-		purchase_failed.emit("Aucun objet sélectionné.")
+var gold := 0
+var owned_word_ids: Array[int] = []
+
+
+func reset_run(book: Bookstats = null) -> void:
+	## Starts a new run. The words of the starting book are owned from the start.
+	gold = 0
+	owned_word_ids.clear()
+	if book != null:
+		owned_word_ids = book.word_ids.duplicate()
+	gold_changed.emit(gold)
+	words_changed.emit()
+
+
+func add_gold(amount: int) -> void:
+	if amount <= 0:
+		return
+	gold += amount
+	gold_changed.emit(gold)
+
+
+func spend(amount: int) -> bool:
+	if amount > gold:
 		return false
-		
-	if player_money < item.price:
-		purchase_failed.emit("Fonds insuffisants !")
-		print("❌ Achat refusé : Fonds insuffisants pour ", item.item_name)
-		return false
-		
-	# Déduction de l'argent
-	player_money -= item.price
-	
-	# Ajout à l'inventaire
-	if inventory.has(item.item_name):
-		inventory[item.item_name] += 1
-	else:
-		inventory[item.item_name] = 1
-		
-	# Notification de l'UI
-	money_changed.emit(player_money)
-	inventory_changed.emit()
-	purchase_success.emit(item)
-	
-	print("✅ Achat réussi : ", item.item_name, " pour ", item.price, "$. Reste : ", player_money, "$")
+	gold -= amount
+	gold_changed.emit(gold)
 	return true
 
-# --- FONCTION DE DEBUG (pour voir l'inventaire) ---
-func print_inventory() -> void:
-	print("🎒 Inventaire : ", inventory)
+
+func owns(word_id: int) -> bool:
+	return word_id in owned_word_ids
+
+
+func own(word: WordStats, book: Bookstats) -> void:
+	## Gives a word to the player: it joins the run and the player's book.
+	if word == null or owns(word.id):
+		return
+	owned_word_ids.append(word.id)
+	if book != null and not book.word_ids.has(word.id):
+		book.word_ids.append(word.id)
+	words_changed.emit()

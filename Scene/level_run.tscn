@@ -1,0 +1,13 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Scripts/level_run.gd" id="1_run"]
+[ext_resource type="Texture2D" path="res://Assets/Images/Background/final rendu.jpg" id="2_bg"]
+
+[node name="level_run" type="Node2D"]
+script = ExtResource("1_run")
+
+[node name="FinalRendu" type="Sprite2D" parent="."]
+z_index = -1
+position = Vector2(579.00006, 322.00003)
+scale = Vector2(0.69211787, 0.69211787)
+texture = ExtResource("2_bg")

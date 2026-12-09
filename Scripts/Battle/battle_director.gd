@@ -6,6 +6,10 @@ extends Node
 ## It also owns the phases: enemies, then boss, then end.
 
 signal redraw_requested
+## A run level listens to this to open its shop and start the next fight.
+signal encounter_cleared
+## Emitted once per enemy that reaches 0 health.
+signal enemy_defeated(enemy: Node2D)
 
 enum Phase { ENEMIES, BOSS, ENDED }
 
@@ -14,6 +18,10 @@ const END_DELAY := 1.2
 
 var game_over_scene := ""
 var victory_scene := ""
+## When false, the level decides what comes after an encounter (shop, boss...).
+var auto_boss := true
+
+var _encounter_cleared := false
 
 var grid: BattleGrid
 var deck: Deck
@@ -30,8 +38,17 @@ func setup(p_grid: BattleGrid, p_deck: Deck, p_player: Node2D) -> void:
 
 
 func start() -> void:
+	_encounter_cleared = false
 	_plan_enemies()
 	redraw_requested.emit()
+
+
+func begin_encounter() -> void:
+	## Puts the flow back to fighting, for the level to start the next fight.
+	_encounter_cleared = false
+	phase = Phase.ENEMIES
+	input_locked = false
+	start()
 
 
 func register_enemy(enemy: Node2D) -> void:
@@ -105,6 +122,8 @@ func _apply_tile(tile: ActionTile) -> void:
 		if _tile_hits(tile, player_index, facing, enemy):
 			enemy.call("take_damage", tile.damage)
 			hit_any = true
+			if not GridOccupancy.is_alive(enemy):
+				enemy_defeated.emit(enemy)
 			print(tile.tile_name, " (portée ", tile.range_distance, ") inflige ", tile.damage, " dégâts.")
 	if not hit_any:
 		print(tile.tile_name, " rate sa cible (aucun ennemi à portée).")
@@ -133,10 +152,17 @@ func check_end_conditions() -> bool:
 		return true
 	if _alive_enemy_count() > 0:
 		return false
-	if phase == Phase.ENEMIES:
-		_start_boss_phase()
-	else:
+	if phase == Phase.BOSS:
 		end_game(true)
+		return true
+	if auto_boss:
+		_start_boss_phase()
+		return true
+	if _encounter_cleared:
+		return true
+	_encounter_cleared = true
+	input_locked = true
+	encounter_cleared.emit()
 	return true
 
 

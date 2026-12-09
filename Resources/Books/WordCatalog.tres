@@ -1,0 +1,144 @@
+[gd_resource type="Resource" script_class="WordDatabases" format=3]
+
+[ext_resource type="Script" uid="uid://c1indbunfrib1" path="res://Scripts/Classes/word_database.gd" id="1_db"]
+[ext_resource type="Script" path="res://Scripts/Classes/words_stats.gd" id="2_word"]
+
+[sub_resource type="Resource" id="Word_ode"]
+script = ExtResource("2_word")
+id = 1
+damage = 1
+name = "Ode"
+selling_price = 20
+buying_price = 60
+type_name = "Agressive"
+desc = "A charge"
+hit_type = 1
+range = 5
+cooldown = 2
+metadata/_custom_type_script = "uid://dl3lc6jj1tdvx"
+
+[sub_resource type="Resource" id="Word_verse"]
+script = ExtResource("2_word")
+id = 2
+damage = 2
+name = "Verse"
+selling_price = 5
+buying_price = 40
+type_name = "Agressive"
+desc = "Feels like a hand slap"
+hit_type = 1
+range = 5
+cooldown = 1
+metadata/_custom_type_script = "uid://dl3lc6jj1tdvx"
+
+[sub_resource type="Resource" id="Word_melancholy"]
+script = ExtResource("2_word")
+id = 3
+damage = 3
+stun_damage = 10
+name = "Melancholy"
+selling_price = 80
+buying_price = 120
+type_name = "Insult"
+desc = "Saying this and it will shock your enemies"
+hit_type = 2
+range = 4
+cooldown = 5
+metadata/_custom_type_script = "uid://dl3lc6jj1tdvx"
+
+[sub_resource type="Resource" id="Word_sonnet"]
+script = ExtResource("2_word")
+id = 4
+damage = 2
+name = "Sonnet"
+selling_price = 20
+buying_price = 50
+type_name = "Agressive"
+desc = "Short and sharp"
+range = 2
+cooldown = 1
+metadata/_custom_type_script = "uid://dl3lc6jj1tdvx"
+
+[sub_resource type="Resource" id="Word_serenade"]
+script = ExtResource("2_word")
+id = 5
+damage = 3
+name = "Serenade"
+selling_price = 40
+buying_price = 80
+type_name = "Agressive"
+desc = "Sung from far away"
+hit_type = 1
+range = 4
+cooldown = 2
+metadata/_custom_type_script = "uid://dl3lc6jj1tdvx"
+
+[sub_resource type="Resource" id="Word_rose"]
+script = ExtResource("2_word")
+id = 6
+damage = 1
+name = "Rose"
+selling_price = 10
+buying_price = 20
+type_name = "Agressive"
+desc = "Close, but it stings"
+range = 1
+cooldown = 2
+metadata/_custom_type_script = "uid://dl3lc6jj1tdvx"
+
+[sub_resource type="Resource" id="Word_ballad"]
+script = ExtResource("2_word")
+id = 7
+damage = 4
+name = "Ballad"
+selling_price = 50
+buying_price = 110
+type_name = "Agressive"
+desc = "A long story that lands hard"
+range = 3
+cooldown = 3
+metadata/_custom_type_script = "uid://dl3lc6jj1tdvx"
+
+[sub_resource type="Resource" id="Word_haiku"]
+script = ExtResource("2_word")
+id = 8
+damage = 1
+name = "Haiku"
+selling_price = 15
+buying_price = 35
+type_name = "Agressive"
+desc = "Three lines, all of them fast"
+range = 6
+cooldown = 1
+metadata/_custom_type_script = "uid://dl3lc6jj1tdvx"
+
+[sub_resource type="Resource" id="Word_rondeau"]
+script = ExtResource("2_word")
+id = 9
+damage = 3
+name = "Rondeau"
+selling_price = 30
+buying_price = 70
+type_name = "Agressive"
+desc = "It comes back every turn"
+range = 1
+cooldown = 2
+metadata/_custom_type_script = "uid://dl3lc6jj1tdvx"
+
+[sub_resource type="Resource" id="Word_elegy"]
+script = ExtResource("2_word")
+id = 10
+damage = 2
+name = "Elegy"
+selling_price = 30
+buying_price = 65
+type_name = "Insult"
+desc = "Sad, but it reaches far"
+range = 6
+cooldown = 3
+metadata/_custom_type_script = "uid://dl3lc6jj1tdvx"
+
+[resource]
+script = ExtResource("1_db")
+words = Array[ExtResource("2_word")]([SubResource("Word_ode"), SubResource("Word_verse"), SubResource("Word_melancholy"), SubResource("Word_sonnet"), SubResource("Word_serenade"), SubResource("Word_rose"), SubResource("Word_ballad"), SubResource("Word_haiku"), SubResource("Word_rondeau"), SubResource("Word_elegy")])
+metadata/_custom_type_script = "uid://c1indbunfrib1"

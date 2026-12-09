@@ -11,7 +11,8 @@ var cell_count: int = 6
 var cell_width: float = 82.0
 var cell_height: float = 32.0
 
-# Hand: column on the right
+# Hand: columns on the right. A card beyond HAND_ROWS starts a new column.
+const HAND_ROWS := 5
 var hand_x: float = 0.82
 var hand_y: float = 0.221
 var hand_tile: float = 0.105
@@ -33,9 +34,9 @@ var cooldown_tile: float = 0.088
 var cooldown_step: float = 0.099
 
 # Boss hearts: top center
-var boss_hearts_y: float = 0.017
-var boss_heart_size: float = 0.12
-var boss_heart_gap: float = 0.02
+var boss_hearts_y: float = 0.115
+var boss_heart_size: float = 0.032
+var boss_heart_gap: float = 0.008
 
 # Player hearts: bottom center
 var player_hearts_y: float = 0.92
@@ -83,12 +84,15 @@ func column_rect(i: int, x_ratio: float, y_ratio: float, tile_ratio: float, step
 
 
 func hand_rect(i: int) -> Rect2:
-	## The card column always stays inside the screen, whatever the window size.
+	## The card columns always stay inside the screen, whatever the window size.
+	var row := i % HAND_ROWS
+	var column := int(i / HAND_ROWS)
 	var rect: Rect2
 	if hand_square:
-		rect = column_rect(i, hand_x, hand_y, hand_tile, hand_step)
+		var x_ratio := hand_x - column * (hand_tile + hand_margin)
+		rect = column_rect(row, x_ratio, hand_y, hand_tile, hand_step)
 	else:
-		var pos := Vector2(screen.x * hand_x, screen.y * hand_y + i * screen.y * hand_step)
+		var pos := Vector2(screen.x * (hand_x - column * (hand_w + hand_margin * 2.0)), screen.y * hand_y + row * screen.y * hand_step)
 		rect = Rect2(pos, Vector2(screen.x * hand_w, screen.y * hand_tile))
 	return _keep_on_screen(rect)
 

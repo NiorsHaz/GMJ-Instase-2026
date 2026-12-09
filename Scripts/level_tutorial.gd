@@ -212,7 +212,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if current_step == Step.COMPLETED:
 		if event.is_action_pressed("ui_accept"):
-			get_tree().change_scene_to_file("res://Scene/level_test.tscn")
+			get_tree().change_scene_to_file("res://Scene/level_run.tscn")
 		return
 
 	var current_index := int(player.get("current_cell_index"))

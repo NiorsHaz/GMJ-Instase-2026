@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://cafvnwp78flsk" path="res://Scripts/player.gd" id="1_kelma"]
 [ext_resource type="Script" uid="uid://ldf5r1uwc56p" path="res://Scripts/Classes/players_stats.gd" id="3_xa75v"]
 [ext_resource type="Texture2D" uid="uid://cq5mdkqy67iq2" path="res://Assets/Images/In-game/Anjara-Sketch.png" id="5_ivevv"]
-[ext_resource type="Resource" uid="uid://dqbv2rvv3qvew" path="res://Resource/Books/Poetry.tres" id="5_r6jsd"]
+[ext_resource type="Resource" path="res://Resources/Books/StarterBook.tres" id="5_r6jsd"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_58ae2"]
 atlas = ExtResource("5_ivevv")

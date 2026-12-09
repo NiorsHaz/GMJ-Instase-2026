@@ -1,0 +1,314 @@
+extends Node2D
+
+## The complete level: three fights, a shop after each one, then the boss.
+## It uses the same parts as the other levels: grid, layout, deck, director, hud.
+## Gold comes from the enemies, and only this level spends it.
+
+const ENCOUNTERS := [
+	{"enemies": 2, "place": "The Forgotten Library"},
+	{"enemies": 3, "place": "The Thread District"},
+	{"enemies": 3, "place": "The White Zones"},
+]
+const GOLD_PER_KILL := 10
+const GOLD_PER_CLEAR := 15
+const WORD_FALLBACK_GOLD := 30
+const HEAL_PER_CLEAR := 2
+const SHOP_DELAY := 0.7
+const BOSS_DELAY := 1.2
+const GOLD_COLOR := Color(0.95, 0.79, 0.35)
+
+@export var cell_count: int = 6
+@export var cell_width: int = 82
+@export var cell_height: int = 32
+
+var grid := BattleGrid.new()
+var layout := LevelLayout.new()
+var deck := Deck.new()
+var director: BattleDirector
+var hud: BattleHud
+var player: Node2D = null
+var shop: ShopOverlay = null
+var gold_label: Label = null
+
+var encounter_index := 0
+var _advancing := false
+var _boss_started := false
+
+
+func _ready() -> void:
+	_build_grid()
+	get_viewport().size_changed.connect(_on_viewport_resized)
+
+	player = ActorFactory.spawn_player(self, grid)
+	GameManager.reset_run(_player_book())
+	deck.setup(_player_book())
+	deck.queue_changed.connect(_on_deck_queue_changed)
+	_build_gold_label()
+
+	director = BattleDirector.new()
+	director.name = "BattleDirector"
+	director.auto_boss = false
+	director.game_over_scene = ""
+	director.victory_scene = ""
+	add_child(director)
+	director.setup(grid, deck, player)
+	director.redraw_requested.connect(_redraw)
+	director.encounter_cleared.connect(_on_encounter_cleared)
+	director.enemy_defeated.connect(_on_enemy_defeated)
+
+	hud = BattleHud.new()
+	hud.name = "BattleHud"
+	hud.grid = grid
+	hud.deck = deck
+	hud.layout = layout
+	hud.player = player
+	hud.enemies = director.enemies
+	add_child(hud)
+
+	_start_encounter(0)
+
+
+# ---------------------------------------------------------------
+# ENCOUNTERS
+# ---------------------------------------------------------------
+func _start_encounter(index: int) -> void:
+	for enemy in director.enemies:
+		if is_instance_valid(enemy):
+			enemy.queue_free()
+	director.enemies.clear()
+	director.begin_encounter()
+	_refill_hand()
+
+	if is_instance_valid(player):
+		player.call("move_to", grid.actor_position(0), 0)
+		player.set("facing_direction", 1)
+	GridOccupancy.sync(grid, player, director.enemies)
+
+	var count := int(ENCOUNTERS[index]["enemies"])
+	for enemy in ActorFactory.spawn_enemies(self, grid, count):
+		director.register_enemy(enemy)
+
+	hud.banner_text = "FIGHT %d/%d - %s" % [index + 1, ENCOUNTERS.size(), ENCOUNTERS[index]["place"]]
+	_redraw()
+
+
+func _on_encounter_cleared() -> void:
+	if _advancing or _boss_started:
+		return
+	_advancing = true
+	director.input_locked = true
+	GameManager.add_gold(GOLD_PER_CLEAR)
+	_heal_player(HEAL_PER_CLEAR)
+	var word := _grant_word()
+	var banner := "FIGHT WON  +%d gold" % GOLD_PER_CLEAR
+	if word != null:
+		banner += "  +%s" % word.name
+	hud.banner_text = banner
+	_redraw()
+
+	await get_tree().create_timer(SHOP_DELAY).timeout
+	if not is_inside_tree():
+		return
+
+	if encounter_index + 1 < ENCOUNTERS.size():
+		await _show_shop()
+		encounter_index += 1
+		if not is_inside_tree():
+			return
+		_start_encounter(encounter_index)
+	else:
+		await _start_boss()
+	_advancing = false
+
+
+func _show_shop() -> void:
+	shop = ShopOverlay.open(self, _catalog(), _player_book())
+	await shop.closed
+	shop = null
+
+
+func _start_boss() -> void:
+	if _boss_started:
+		return
+	_boss_started = true
+	hud.banner_text = "THE CONCISE"
+	_redraw()
+	await get_tree().create_timer(BOSS_DELAY).timeout
+	if not is_inside_tree():
+		return
+
+	if is_instance_valid(player):
+		player.call("move_to", grid.actor_position(0), 0)
+		player.set("facing_direction", 1)
+	GridOccupancy.sync(grid, player, director.enemies)
+	_refill_hand()
+
+	var boss := ActorFactory.spawn_boss(self, grid)
+	if boss == null:
+		director.end_game(true)
+		return
+	director.register_enemy(boss)
+	director.phase = BattleDirector.Phase.BOSS
+	director.input_locked = false
+	_redraw()
+
+
+func _grant_word() -> WordStats:
+	## One new word per cleared fight, as the GDD says. Gold if none is left.
+	var catalog := _catalog()
+	var book := _player_book()
+	if catalog == null or book == null:
+		return null
+	var pool: Array[WordStats] = []
+	for word in catalog.find_all():
+		if not GameManager.owns(word.id):
+			pool.append(word)
+	if pool.is_empty():
+		GameManager.add_gold(WORD_FALLBACK_GOLD)
+		return null
+	var found: WordStats = pool.pick_random()
+	GameManager.own(found, book)
+	return found
+
+
+func _refill_hand() -> void:
+	## Every word the player owns is in the hand, so bought words are played.
+	var book := _player_book()
+	deck.setup(book, 0 if book != null else Deck.DEFAULT_HAND_SIZE)
+
+
+func _on_enemy_defeated(enemy: Node2D) -> void:
+	GameManager.add_gold(GOLD_PER_KILL)
+	if is_instance_valid(enemy):
+		FloatingText.spawn(self, enemy.global_position + Vector2(0, -110), "+%d" % GOLD_PER_KILL, GOLD_COLOR, 18)
+
+
+func _heal_player(amount: int) -> void:
+	if not is_instance_valid(player):
+		return
+	var stats = player.get("stats")
+	var max_hp := int(player.get("health"))
+	if stats != null:
+		max_hp = int(stats.get("pv_max"))
+	player.set("health", mini(int(player.get("health")) + amount, max_hp))
+
+
+# ---------------------------------------------------------------
+# PARTS
+# ---------------------------------------------------------------
+func _build_grid() -> void:
+	layout.cell_count = cell_count
+	layout.cell_width = float(cell_width)
+	layout.cell_height = float(cell_height)
+	layout.update_screen(_screen())
+	grid.layout = layout
+	grid.build(cell_count)
+
+
+func _build_gold_label() -> void:
+	gold_label = Label.new()
+	gold_label.position = Vector2(20, 84)
+	gold_label.add_theme_font_size_override("font_size", 20)
+	gold_label.add_theme_color_override("font_color", GOLD_COLOR)
+	gold_label.z_index = 30
+	add_child(gold_label)
+	GameManager.gold_changed.connect(_on_gold_changed)
+	_on_gold_changed(GameManager.gold)
+
+
+func _on_gold_changed(gold: int) -> void:
+	if is_instance_valid(gold_label):
+		gold_label.text = "Gold : %d" % gold
+
+
+func _player_book() -> Bookstats:
+	if not is_instance_valid(player):
+		return null
+	var stats = player.get("stats")
+	if stats == null:
+		return null
+	var book = stats.get("book")
+	return book if book is Bookstats else null
+
+
+func _catalog() -> WordDatabases:
+	var book := _player_book()
+	return book.word_database if book != null else null
+
+
+func _screen() -> Vector2:
+	return get_viewport().get_visible_rect().size
+
+
+func _on_viewport_resized() -> void:
+	var delta := layout.update_screen(_screen())
+	if delta == Vector2.ZERO:
+		return
+	if is_instance_valid(player):
+		player.global_position += delta
+	for enemy in director.enemies:
+		if is_instance_valid(enemy):
+			enemy.global_position += delta
+	_redraw()
+
+
+func _redraw() -> void:
+	if is_instance_valid(hud):
+		hud.queue_redraw()
+
+
+func _on_deck_queue_changed() -> void:
+	## Picking cards: the player chants while a card is selected, and idles otherwise.
+	if not is_instance_valid(player):
+		return
+	var resting := "idle" if deck.queue.is_empty() else "chant"
+	player.call("set_rest_animation", resting)
+	player.call("play_animation", resting)
+
+
+# ---------------------------------------------------------------
+# INPUT
+# ---------------------------------------------------------------
+func _input(event: InputEvent) -> void:
+	if director == null:
+		return
+	if director.phase == BattleDirector.Phase.ENDED:
+		if _is_key_press(event, KEY_R):
+			GameManager.reset_run(null)
+			get_tree().reload_current_scene()
+		return
+	if shop != null or not director.can_act():
+		return
+	if event.is_action_pressed("ui_left"):
+		director.perform_move(int(player.get("current_cell_index")) - 1)
+	elif event.is_action_pressed("ui_right"):
+		director.perform_move(int(player.get("current_cell_index")) + 1)
+	elif event.is_action_pressed("ui_accept"):
+		player.call("flip_direction")
+		_redraw()
+	elif _is_key_press(event, KEY_E):
+		director.execute_player_turn()
+	elif event is InputEventMouseButton and event.pressed:
+		_handle_mouse(event)
+
+
+func _handle_mouse(event: InputEventMouseButton) -> void:
+	if event.button_index == MOUSE_BUTTON_RIGHT:
+		director.execute_player_turn()
+		return
+	if event.button_index != MOUSE_BUTTON_LEFT:
+		return
+	for i in range(deck.hand.size() - 1, -1, -1):
+		if layout.hand_rect(i).has_point(event.position):
+			deck.queue_tile(i)
+			_redraw()
+			return
+	for i in range(deck.queue.size() - 1, -1, -1):
+		if layout.queue_rect(i).has_point(event.position):
+			deck.unqueue_tile(i)
+			_redraw()
+			return
+
+
+func _is_key_press(event: InputEvent, keycode: Key) -> bool:
+	return event is InputEventKey and event.pressed and not event.echo and event.keycode == keycode

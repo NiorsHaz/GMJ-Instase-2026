@@ -25,12 +25,13 @@ func clear() -> void:
 
 func setup(book: Bookstats, hand_size: int = DEFAULT_HAND_SIZE) -> void:
 	## Builds the hand from the words of a book.
+	## A hand_size of 0 or less puts every word of the book in the hand.
 	clear()
 	var words: Array[WordStats] = []
 	if book != null:
 		words = book.get_words()
 		words.shuffle()
-		words = words.slice(0, hand_size)
+		words = words.slice(0, hand_size if hand_size > 0 else words.size())
 	for word in words:
 		var cooldown := word.cooldown
 		if cooldown <= 0:
