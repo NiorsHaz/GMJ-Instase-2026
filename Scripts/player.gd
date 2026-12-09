@@ -39,6 +39,8 @@ func take_damage(amount: int) -> void:
 	if health < 0:
 		health = 0
 	HitFlash.flash(animation, Color.RED)
+	Vfx.hit(get_parent(), global_position + Vector2(0, -30), Color(0.95, 0.35, 0.35), 1.2)
+	Vfx.damage_number(get_parent(), global_position + Vector2(0, -88), amount, Color(1.0, 0.5, 0.5))
 	print("Player HP: ", health)
 	if health <= 0:
 		print("Player defeated!")

@@ -6,6 +6,7 @@ extends Resource
 @export var name: String = "Enemy"
 @export var desc: String = "Enemy description"
 @export var hp: int = 10
+@export var damage: int = 1
 @export var stun: int = 0
 @export var icon: Texture2D
 @export var range_left: int = 1

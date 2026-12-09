@@ -58,6 +58,7 @@ animations = [{
 
 [sub_resource type="Resource" id="Resource_mi78u"]
 script = ExtResource("2_bv8a7")
+damage = 2
 animations = SubResource("SpriteFrames_fvh6v")
 metadata/_custom_type_script = "uid://cn10uboxkse7u"
 

@@ -37,7 +37,7 @@ func setup_position(target_position: Vector2, start_cell_index: int, grid_cells_
 	global_position = Vector2(target_position.x, target_position.y)
 	print("Boss positionné à l'index : ", current_cell_index)
 
-func execute_prepared_action(grid: Node, player: Node2D) -> void:
+func execute_prepared_action(grid: BattleGrid, player: Node2D) -> void:
 	if health <= 0 or not is_instance_valid(player):
 		print("Boss : Action ignorée (mort ou joueur invalide).")
 		return
@@ -80,7 +80,9 @@ func plan_next_action(player: Node2D) -> void:
 func execute_boss_attack(player: Node2D, attack_type: String) -> void:
 	HitFlash.stop_blink(animation)
 	var player_index = int(player.get("current_cell_index"))
-	var base_dmg = stats.damage if (stats != null and "damage" in stats) else 2
+	var base_dmg := 2
+	if stats != null and stats.damage > 0:
+		base_dmg = stats.damage
 	match attack_type:
 		"ATTACK_QUICK":
 			print("Boss utilise Tir Rapide (Portée 1-2) !")
@@ -115,25 +117,22 @@ func can_attack_player(player_cell_index: int) -> bool:
 func is_player_in_boss_range(player_index: int) -> bool:
 	return player_index >= current_cell_index and player_index < current_cell_index + boss_size
 
-func move_toward_player(grid: Node, _player_index: int) -> void:
-	var next_index = current_cell_index + facing_direction
-	var cells: Array = grid.get("horizontal_grid")
-	if next_index < 0 or next_index + boss_size > cells.size():
+func move_toward_player(grid: BattleGrid, _player_index: int) -> void:
+	var next_index := current_cell_index + facing_direction
+	if next_index < 0 or next_index + boss_size > grid.size():
 		print("Boss bloqué : bord de grille atteint.")
 		return
-	var target_cell = cells[next_index if facing_direction < 0 else next_index + boss_size - 1]
-	if target_cell["occupied_by"] != null and target_cell["occupied_by"] != self:
-		print("Boss bloqué par un occupant sur la case : ", target_cell["index"])
+	var edge_index := next_index if facing_direction < 0 else next_index + boss_size - 1
+	var edge_occupant := grid.occupant_at(edge_index)
+	if edge_occupant != null and edge_occupant != self:
+		print("Boss bloqué par un occupant sur la case : ", edge_index)
 		return
-	for i in range(boss_size):
-		var old_idx = current_cell_index + i
-		if old_idx >= 0 and old_idx < cells.size():
-			cells[old_idx]["occupied_by"] = null
+	for i in boss_size:
+		grid.vacate(current_cell_index + i)
 	current_cell_index = next_index
-	for i in range(boss_size):
-		var new_idx = current_cell_index + i
-		cells[new_idx]["occupied_by"] = self
-	global_position = grid.call("get_actor_position", current_cell_index, boss_size)
+	for i in boss_size:
+		grid.occupy(current_cell_index + i, self)
+	global_position = grid.actor_position(current_cell_index, boss_size)
 	print("Boss s'est déplacé vers la case index : ", current_cell_index)
 
 func take_damage(amount: int) -> void:
@@ -143,10 +142,13 @@ func take_damage(amount: int) -> void:
 	if health < 0:
 		health = 0
 	HitFlash.flash(animation, Color.WHITE)
+	Vfx.hit(get_parent(), global_position + Vector2(0, -50), Color(1.0, 0.75, 0.3), 1.8)
+	Vfx.damage_number(get_parent(), global_position + Vector2(0, -110), amount, Color(1.0, 0.85, 0.4), 24)
 	print("Boss subit ", amount, " dégâts. PV restants : ", health)
 	if health <= 0:
 		die()
 
 func die() -> void:
+	Vfx.death(get_parent(), global_position + Vector2(0, -40), Color(1.0, 0.6, 0.2), 2.6)
 	print("Boss vaincu ! VICTOIRE !")
 	queue_free()

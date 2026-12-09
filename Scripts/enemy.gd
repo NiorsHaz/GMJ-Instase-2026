@@ -30,7 +30,7 @@ func setup_position(target_position: Vector2, cell_index: int, _grid_size: int =
 	global_position = Vector2(target_position.x, target_position.y)
 	current_cell_index = cell_index
 
-func execute_prepared_action(grid: Node, player: Node2D) -> void:
+func execute_prepared_action(grid: BattleGrid, player: Node2D) -> void:
 	HitFlash.stop_blink(animation)
 	if health <= 0 or not is_instance_valid(player):
 		return
@@ -51,7 +51,7 @@ func execute_prepared_action(grid: Node, player: Node2D) -> void:
 				var distance = abs(offset)
 				var max_range = stats.range_right if facing_direction == 1 else stats.range_left
 				if is_in_front and distance <= max_range:
-					var dmg = stats.damage if "damage" in stats else 1
+					var dmg := attack_damage()
 					player.call("take_damage", dmg)
 					print("Touché ! Le joueur subit ", dmg, " dégâts à distance.")
 				else:
@@ -79,24 +79,24 @@ func plan_next_action(player: Node2D) -> void:
 	planned_action = "MOVE"
 	print(stats.name, " prépare d'avancer.")
 
-func move_toward_player(grid: Node, player_index: int) -> void:
-	var target_index = current_cell_index + facing_direction
-	var cells: Array = grid.get("horizontal_grid")
-	if target_index < 0 or target_index >= cells.size():
+func move_toward_player(grid: BattleGrid, _player_index: int) -> void:
+	var target_index := current_cell_index + facing_direction
+	if not grid.is_inside(target_index):
 		return
-	var target_cell: Dictionary = cells[target_index]
-	if target_cell["occupied_by"] != null:
+	if not grid.is_free(target_index):
 		print(stats.name, " ne peut pas avancer (case occupée).")
 		return
-	if current_cell_index >= 0 and current_cell_index < cells.size():
-		cells[current_cell_index]["occupied_by"] = null
-	target_cell["occupied_by"] = self
+	grid.vacate(current_cell_index)
+	grid.occupy(target_index, self)
 	current_cell_index = target_index
-	global_position = grid.call("get_actor_position", target_index)
-	#var cell_width = float(grid.get("cell_width"))
-	#var cell_height = float(grid.get("cell_height"))
-	#var actor_offset = Vector2(cell_width / 2.0, -10)
-	#global_position = target_cell["position"] + actor_offset
+	global_position = grid.actor_position(target_index)
+
+func attack_damage() -> int:
+	## Damage used by the prepared ATTACK action.
+	if stats == null:
+		return 1
+	return maxi(1, stats.damage)
+
 
 func take_damage(amount: int) -> void:
 	if health <= 0:
@@ -105,6 +105,8 @@ func take_damage(amount: int) -> void:
 	if health < 0:
 		health = 0
 	print(stats.name, " HP: ", health, "/", stats.hp)
+	Vfx.hit(get_parent(), global_position + Vector2(0, -30), Color.WHITE)
+	Vfx.damage_number(get_parent(), global_position + Vector2(0, -88), amount, Color.YELLOW)
 	if health <= 0:
 		die()
 		return
@@ -124,5 +126,6 @@ func can_attack_player(player_cell_index: int) -> bool:
 	return false
 
 func die() -> void:
+	Vfx.death(get_parent(), global_position + Vector2(0, -30), Color(0.9, 0.25, 0.3), 1.4)
 	print(stats.name, " est vaincu !")
 	queue_free()
