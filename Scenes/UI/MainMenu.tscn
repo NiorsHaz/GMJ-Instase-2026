@@ -1,23 +1,40 @@
 [gd_scene format=3 uid="uid://bhujk2syp2oro"]
 
 [ext_resource type="Script" uid="uid://ctmqwskosldwv" path="res://Scripts/UI/main_menu.gd" id="1_g18y6"]
-[ext_resource type="Texture2D" uid="uid://csahejurdv8vq" path="res://Assets/Art/image.jpeg" id="2_mjmdf"]
+[ext_resource type="Texture2D" uid="uid://dwxc12y2t38p6" path="res://Assets/Images/Background/MainMenu/Menu_game.png" id="2_kl3t2"]
+[ext_resource type="Texture2D" uid="uid://dmm3a6cj3y5ex" path="res://Assets/Images/Buttons/MainMenu/bouton_menu1.png" id="3_ynupv"]
+[ext_resource type="Texture2D" uid="uid://ckuawbpgf6mwt" path="res://Assets/Images/Buttons/MainMenu/bouton_menu4.png" id="4_m48tj"]
+[ext_resource type="Texture2D" uid="uid://bpfsaqbusgbvu" path="res://Assets/Images/Buttons/MainMenu/bouton_menu2.png" id="5_dvisc"]
+[ext_resource type="Texture2D" uid="uid://bjkyvvee768iu" path="res://Assets/Images/Buttons/MainMenu/bouton_menu5.png" id="6_ab04i"]
+[ext_resource type="Texture2D" uid="uid://d0onlertsjmro" path="res://Assets/Images/Buttons/MainMenu/bouton_menu3.png" id="7_hys1s"]
+[ext_resource type="Texture2D" uid="uid://7gt1hq6spyhu" path="res://Assets/Images/Buttons/MainMenu/bouton_menu6.png" id="8_fgqbg"]
+[ext_resource type="Texture2D" uid="uid://ncqnx4nh63g2" path="res://Assets/Images/Background/MainMenu/Menu_game2.png" id="9_ynupv"]
+[ext_resource type="Texture2D" uid="uid://bcfe5tontqpci" path="res://Assets/Images/Background/MainMenu/9185914.png" id="10_m48tj"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_370kx"]
 resource_local_to_scene = true
 font_size = 40
+font_color = Color(0, 0, 0, 1)
 
 [sub_resource type="LabelSettings" id="LabelSettings_bh75y"]
 resource_local_to_scene = true
 font_size = 100
+font_color = Color(0, 0, 0, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_7m1ar"]
+font_color = Color(0, 0, 0, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_m48tj"]
+font_size = 7
+font_color = Color(0, 0, 0, 1)
 
 [node name="MainMenu" type="Node2D" unique_id=1892664953]
 script = ExtResource("1_g18y6")
 
 [node name="Image" type="Sprite2D" parent="." unique_id=1178713693]
-position = Vector2(568, 318)
-scale = Vector2(1.623619, 1.623619)
-texture = ExtResource("2_mjmdf")
+position = Vector2(563, 370)
+scale = Vector2(0.6637304, 0.6637304)
+texture = ExtResource("2_kl3t2")
 
 [node name="Button_manager" type="Control" parent="." unique_id=735508600]
 layout_mode = 3
@@ -28,41 +45,53 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Menu" type="Label" parent="Button_manager" unique_id=1728179168]
+visible = false
 layout_mode = 0
-offset_left = 188.37401
-offset_top = 229.0
-offset_right = 407.37402
-offset_bottom = 284.0
-rotation = 0.00023043156
+offset_left = 301.0
+offset_top = 88.0
+offset_right = 520.0
+offset_bottom = 143.0
+rotation = 0.23308815
 text = "Menu"
 label_settings = SubResource("LabelSettings_370kx")
 
-[node name="Start" type="Button" parent="Button_manager" unique_id=1171873685]
+[node name="Start" type="TextureButton" parent="Button_manager" unique_id=724129795]
 layout_mode = 0
-offset_left = 190.00871
-offset_top = 289.0
-offset_right = 286.00873
-offset_bottom = 320.0
-rotation = 0.013515234
-text = "Start Game"
+offset_left = 282.10635
+offset_top = 82.0
+offset_right = 894.1063
+offset_bottom = 244.0
+rotation = 0.31802613
+scale = Vector2(0.4888192, 0.4888192)
+texture_normal = ExtResource("3_ynupv")
+texture_hover = ExtResource("4_m48tj")
 
-[node name="Options" type="Button" parent="Button_manager" unique_id=1194674527]
+[node name="Options" type="TextureButton" parent="Button_manager" unique_id=112800616]
 layout_mode = 0
-offset_left = 191.00002
-offset_top = 336.0
-offset_right = 287.0
-offset_bottom = 367.0
-rotation = -0.0029370375
-text = "Options"
+offset_left = 265.0
+offset_top = 191.00002
+offset_right = 702.0
+offset_bottom = 313.0
+rotation = 0.3440708
+scale = Vector2(0.5284278, 0.5284278)
+texture_normal = ExtResource("5_dvisc")
+texture_hover = ExtResource("6_ab04i")
 
-[node name="Quit" type="Button" parent="Button_manager" unique_id=777942324]
+[node name="Quit" type="TextureButton" parent="Button_manager" unique_id=1355937229]
 layout_mode = 0
-offset_left = 192.0
-offset_top = 385.0
-offset_right = 288.0
-offset_bottom = 416.0
-rotation = 0.00028151274
-text = "Quit"
+offset_left = 240.00002
+offset_top = 310.0
+offset_right = 634.0
+offset_bottom = 455.0
+rotation = 0.3198086
+scale = Vector2(0.48493978, 0.48493978)
+texture_normal = ExtResource("7_hys1s")
+texture_hover = ExtResource("8_fgqbg")
+
+[node name="MenuGame2" type="Sprite2D" parent="Button_manager" unique_id=1600396980]
+position = Vector2(707.00006, 380.00003)
+scale = Vector2(0.41201502, 0.41201502)
+texture = ExtResource("9_ynupv")
 
 [node name="Polygon2D" type="Polygon2D" parent="." unique_id=1292778]
 visible = false
@@ -71,20 +100,74 @@ color = Color(0.91954255, 0.9195426, 0.91954255, 1)
 polygon = PackedVector2Array(-8, 1, 156, -91, 639, -72, 671, -263, 787, -221, 781, -465, 987, -310, 1032, -693, 1301, -667, 1250, 9)
 
 [node name="Title" type="Label" parent="." unique_id=1604858676]
-offset_left = 737.0
-offset_top = 236.0
-offset_right = 940.0
-offset_bottom = 373.0
+offset_left = 845.3328
+offset_top = 263.0
+offset_right = 1048.3328
+offset_bottom = 400.0
+rotation = 0.31413996
 text = "SPIT"
 label_settings = SubResource("LabelSettings_bh75y")
 
 [node name="Fanalavana" type="Label" parent="." unique_id=1921958961]
-offset_left = 735.0
-offset_top = 343.0
-offset_right = 954.0
-offset_bottom = 398.0
+offset_left = 843.3328
+offset_top = 370.0
+offset_right = 1062.3328
+offset_bottom = 425.0
+rotation = 0.31413996
 text = "Spell-It-Out"
 label_settings = SubResource("LabelSettings_370kx")
+
+[node name="Anjara" type="Node" parent="." unique_id=1363481027]
+
+[node name="Label" type="Label" parent="Anjara" unique_id=1664301649]
+offset_left = 672.00006
+offset_top = 269.0
+offset_right = 723.00006
+offset_bottom = 292.0
+rotation = -0.087288305
+text = "Anjara"
+label_settings = SubResource("LabelSettings_7m1ar")
+
+[node name="Label4" type="Label" parent="Anjara" unique_id=958797544]
+offset_left = 674.00006
+offset_top = 294.0
+offset_right = 755.00006
+offset_bottom = 317.0
+rotation = -0.092956126
+text = "Librarian"
+label_settings = SubResource("LabelSettings_m48tj")
+
+[node name="9185914" type="Sprite2D" parent="Anjara" unique_id=683393328]
+position = Vector2(729.99994, 322.99997)
+rotation = -0.093488716
+scale = Vector2(0.029416645, 0.029416645)
+texture = ExtResource("10_m48tj")
+
+[node name="Haja" type="Node" parent="." unique_id=397009933]
+
+[node name="Label2" type="Label" parent="Haja" unique_id=390731841]
+offset_left = 713.99994
+offset_top = 439.0
+offset_right = 764.99994
+offset_bottom = 462.0
+rotation = 0.3334161
+text = "Haja"
+label_settings = SubResource("LabelSettings_7m1ar")
+
+[node name="Label3" type="Label" parent="Haja" unique_id=590825989]
+offset_left = 707.99994
+offset_top = 463.0
+offset_right = 758.99994
+offset_bottom = 486.0
+rotation = 0.3334161
+text = "Library assistant"
+label_settings = SubResource("LabelSettings_m48tj")
+
+[node name="9185915" type="Sprite2D" parent="Haja" unique_id=271173077]
+position = Vector2(747, 515)
+rotation = 0.3378861
+scale = Vector2(0.029416645, 0.029416645)
+texture = ExtResource("10_m48tj")
 
 [connection signal="pressed" from="Button_manager/Start" to="." method="_on_start_pressed"]
 [connection signal="pressed" from="Button_manager/Options" to="." method="_on_options_pressed"]
