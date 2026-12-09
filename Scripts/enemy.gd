@@ -105,7 +105,7 @@ func take_damage(amount: int) -> void:
 	if health < 0:
 		health = 0
 	print(stats.name, " HP: ", health, "/", stats.hp)
-	Vfx.hit(get_parent(), global_position + Vector2(0, -30), Color.WHITE)
+	Vfx.hit(get_parent(), global_position, Color.WHITE)
 	Vfx.damage_number(get_parent(), global_position + Vector2(0, -88), amount, Color.YELLOW)
 	if health <= 0:
 		die()
@@ -126,6 +126,6 @@ func can_attack_player(player_cell_index: int) -> bool:
 	return false
 
 func die() -> void:
-	Vfx.death(get_parent(), global_position + Vector2(0, -30), Color(0.9, 0.25, 0.3), 1.4)
+	Vfx.death(get_parent(), global_position, Color(0.9, 0.25, 0.3), 1.4)
 	print(stats.name, " est vaincu !")
 	queue_free()

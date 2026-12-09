@@ -142,13 +142,13 @@ func take_damage(amount: int) -> void:
 	if health < 0:
 		health = 0
 	HitFlash.flash(animation, Color.WHITE)
-	Vfx.hit(get_parent(), global_position + Vector2(0, -50), Color(1.0, 0.75, 0.3), 1.8)
-	Vfx.damage_number(get_parent(), global_position + Vector2(0, -110), amount, Color(1.0, 0.85, 0.4), 24)
+	Vfx.hit(get_parent(), global_position, Color(1.0, 0.75, 0.3), 1.8)
+	Vfx.damage_number(get_parent(), global_position + Vector2(0, -185), amount, Color(1.0, 0.85, 0.4), 24)
 	print("Boss subit ", amount, " dégâts. PV restants : ", health)
 	if health <= 0:
 		die()
 
 func die() -> void:
-	Vfx.death(get_parent(), global_position + Vector2(0, -40), Color(1.0, 0.6, 0.2), 2.6)
+	Vfx.death(get_parent(), global_position, Color(1.0, 0.6, 0.2), 2.6)
 	print("Boss vaincu ! VICTOIRE !")
 	queue_free()
