@@ -103,34 +103,17 @@ func own(word: WordStats, book: Bookstats) -> void:
 # SAVE
 # ---------------------------------------------------------------
 func save_progress() -> void:
-	var config := ConfigFile.new()
-	config.set_value("progress", "tutorial_done", tutorial_done)
-	config.set_value("run", "active", run_active)
-	config.set_value("run", "gold", gold)
-	config.set_value("run", "encounter", run_encounter)
-	config.set_value("run", "health", run_health)
-	config.set_value("run", "words", owned_word_ids)
-	config.save(SAVE_PATH)
+	## Session only: state lives in memory, nothing is written to disk.
+	pass
 
 
 func load_progress() -> void:
-	## Reads the save file. A missing or broken file means a fresh start.
-	var config := ConfigFile.new()
-	if config.load(SAVE_PATH) != OK:
-		return
-	tutorial_done = bool(config.get_value("progress", "tutorial_done", false))
-	run_active = bool(config.get_value("run", "active", false))
-	gold = int(config.get_value("run", "gold", 0))
-	run_encounter = int(config.get_value("run", "encounter", 0))
-	run_health = int(config.get_value("run", "health", 0))
-	owned_word_ids.clear()
-	for word_id in config.get_value("run", "words", []):
-		owned_word_ids.append(int(word_id))
+	## Session only: a fresh session starts with no saved state.
+	pass
 
 
 func delete_save() -> void:
-	## Only for tests: forget the save file and the state in memory.
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
+	## Forget the state in memory.
 	tutorial_done = false
 	run_active = false
 	run_encounter = 0
