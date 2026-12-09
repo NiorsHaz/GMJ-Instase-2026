@@ -9,6 +9,7 @@ const ENCOUNTERS := [
 	{"enemies": 3, "place": "The Thread District", "reward": 5},
 	{"enemies": 3, "place": "The White Zones", "reward": 7},
 ]
+const BOSS_LINES := ["Words are heavy.", "Words are.", "Words.", "W."]
 const GOLD_PER_KILL := 10
 const GOLD_PER_CLEAR := 15
 const WORD_FALLBACK_GOLD := 30
@@ -172,11 +173,31 @@ func _start_boss() -> void:
 		director.end_game(true)
 		return
 	director.register_enemy(boss)
+	if boss.has_signal("health_changed"):
+		boss.health_changed.connect(_on_boss_health_changed)
+	_on_boss_health_changed(int(boss.get("health")), int(boss.get("max_health")))
 	director.phase = BattleDirector.Phase.BOSS
 	director.input_locked = false
 	_redraw()
 	GameManager.run_encounter = ENCOUNTERS.size()
 	_save_run()
+
+
+func _on_boss_health_changed(current: int, max_hp: int) -> void:
+	## The boss's line shortens as it loses health.
+	if max_hp <= 0:
+		return
+	var ratio := float(current) / float(max_hp)
+	var index := 0
+	if ratio <= 0.25:
+		index = 3
+	elif ratio <= 0.5:
+		index = 2
+	elif ratio <= 0.75:
+		index = 1
+	if is_instance_valid(hud):
+		hud.banner_text = BOSS_LINES[index]
+		_redraw()
 
 
 func _grant_word() -> WordStats:

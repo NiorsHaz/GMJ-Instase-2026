@@ -1,10 +1,15 @@
 extends Node2D
+
+signal health_changed(current: int, max_hp: int)
+
 @export var stats: EnemyStats
 @export var boss_size: int = 2
 @onready var animation: AnimatedSprite2D = get_node_or_null("animation")
 var current_cell_index: int = -1
 var health: int = 10
+var max_health: int = 20
 var current_stun: int = 0
+var _turn_counter: int = 0
 var facing_direction: int = -1:
 	set(value):
 		facing_direction = value
@@ -18,6 +23,7 @@ func _ready() -> void:
 		health = 20
 	else:
 		health = stats.hp
+		max_health = stats.hp
 		current_stun = stats.stun
 		if stats.animations != null and animation != null:
 			animation.sprite_frames = stats.animations
@@ -61,17 +67,19 @@ func plan_next_action(player: Node2D) -> void:
 	if health <= 0 or not is_instance_valid(player):
 		planned_action = "NONE"
 		return
+	_turn_counter += 1
 	var player_index = int(player.get("current_cell_index"))
 	var target_facing = 1 if player_index > current_cell_index else -1
 	if facing_direction != target_facing and not is_player_in_boss_range(player_index):
 		planned_action = "TURN"
 		print("Boss planifie : TURN")
 		return
-	if can_attack_player(player_index):
+	# A fixed, less aggressive pattern: attack only every other turn.
+	if can_attack_player(player_index) and (_turn_counter % 2 == 0):
 		planned_action = "ATTACK"
 		HitFlash.start_blink(animation)
-		var attacks = ["ATTACK_QUICK", "ATTACK_HEAVY", "ATTACK_AREA"]
-		planned_attack_type = attacks[randi() % attacks.size()]
+		var attacks = ["ATTACK_QUICK", "ATTACK_QUICK", "ATTACK_HEAVY"]
+		planned_attack_type = attacks[(_turn_counter / 2) % attacks.size()]
 		print("Boss planifie : ATTACK (", planned_attack_type, ")")
 		return
 	planned_action = "MOVE"
@@ -92,12 +100,12 @@ func execute_boss_attack(player: Node2D, attack_type: String) -> void:
 		"ATTACK_HEAVY":
 			print("Boss utilise Canon Lourd (Portée 3) !")
 			if is_player_in_range(player_index, 3):
-				player.call("take_damage", base_dmg * 2)
-				print("-> Le joueur subit ", base_dmg * 2, " dégâts lourds !")
+				player.call("take_damage", base_dmg + 1)
+				print("-> Le joueur subit ", base_dmg + 1, " dégâts lourds !")
 		"ATTACK_AREA":
 			print("Boss utilise Onde de Choc Globale !")
 			if abs(player_index - current_cell_index) <= boss_size + 2:
-				player.call("take_damage", base_dmg + 1)
+				player.call("take_damage", base_dmg)
 				print("-> Le joueur est touché par l'onde de choc à distance.")
 
 func is_player_in_range(player_index: int, max_range: int) -> bool:
@@ -141,6 +149,7 @@ func take_damage(amount: int) -> void:
 	health -= amount
 	if health < 0:
 		health = 0
+	health_changed.emit(health, max_health)
 	HitFlash.flash(animation, Color.WHITE)
 	Vfx.hit(get_parent(), global_position, Color(1.0, 0.75, 0.3), 1.8)
 	Vfx.damage_number(get_parent(), global_position + Vector2(0, -185), amount, Color(1.0, 0.85, 0.4), 24)

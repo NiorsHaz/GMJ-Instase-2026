@@ -59,7 +59,7 @@ Note: the Google Doc opens read-only for me, so this file holds the comments.
 
 1. **Word reward per fight - done.** Each cleared fight gives a fixed word for its place, and 30 gold instead when the book is full.
 2. **Three enemy types.** Add one `.tres` per type and one behaviour each: the monster paper shoots, the Idk backs away, the Np waits and hits hard. Data in `Resource/Data/Enemy/`.
-3. **Boss dialogue that shortens.** A small text box over the boss, one line per health step, from "Words are heavy." down to "W.". Reuse the `BattleHud` banner for the first version.
+3. **Boss dialogue that shortens - done (first version).** The boss's line goes from "Words are heavy." down to "W." as it loses health, shown in the battle banner. The boss also attacks less often, on a fixed pattern.
 4. **Show the word in the HUD.** The catalog already knows each word's damage, range and cooldown. Add the type and the description to the card face.
 5. **Balance pass.** Raise enemy HP and damage per place, and check that the player can reach the boss with 3 to 6 words.
 
