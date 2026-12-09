@@ -29,7 +29,7 @@ Note: the Google Doc opens read-only for me, so this file holds the comments.
 | 5.2 Levels | Done (first version) | Tutorial of 5 steps (`Scene/level_tutorial.tscn`), then the run level with 3 places and the boss. |
 | 6.1 Visual style | Partial | Green sketch art for the Librarian and the boss, sepia library background, code VFX (rings, sparks, numbers). |
 | 6.2 UI/UX | Partial | Main menu, tutorial banner, battle HUD (cards, queue, hearts, gold), shop, end overlay. |
-| 7.3 Save system | Done (first version) | `user://run_save.cfg` keeps the tutorial flag, the gold, the owned words, the health and the fight number. The menu goes straight to the run when the tutorial is done, and shows a "New run" button that throws the saved run away. A run that ends starts again from fight 1. |
+| 7.3 Save system | Done (first version) | `user://run_save.cfg` keeps the tutorial flag, the gold, the owned words, the health and the fight number. The menu goes straight to the run when the tutorial is done. A run that ends starts again from fight 1. |
 
 ### Where the new code is
 
@@ -44,7 +44,7 @@ Note: the Google Doc opens read-only for me, so this file holds the comments.
 
 ## 2. Where the game is not yet true to the doc
 
-1. The free word per fight is random. The doc ties each word to a place and a monster, and the word should be a set reward.
+1. The free word per fight is now fixed per place (Melancholy, Serenade, Ballad). The doc ties each word to a place and a monster; the monster link is still missing.
 2. One enemy type only. The doc wants the monster paper, the Idk and the Np as different behaviours.
 3. No story layer: no dialogue boxes, no portraits, no lexicon, no pages, no death and intro scenes.
 4. Nothing persists between runs. Pages, unlocked words and the filled shelves are the heart of the doc.
@@ -57,7 +57,7 @@ Note: the Google Doc opens read-only for me, so this file holds the comments.
 
 ### Milestone A - close the vertical slice (about 2 weeks)
 
-1. **Word reward per fight - done.** Each cleared fight gives one random word that the player does not own, and 30 gold instead when the book is full. Next step: make the reward fixed per place, not random.
+1. **Word reward per fight - done.** Each cleared fight gives a fixed word for its place, and 30 gold instead when the book is full.
 2. **Three enemy types.** Add one `.tres` per type and one behaviour each: the monster paper shoots, the Idk backs away, the Np waits and hits hard. Data in `Resource/Data/Enemy/`.
 3. **Boss dialogue that shortens.** A small text box over the boss, one line per health step, from "Words are heavy." down to "W.". Reuse the `BattleHud` banner for the first version.
 4. **Show the word in the HUD.** The catalog already knows each word's damage, range and cooldown. Add the type and the description to the card face.

@@ -6,10 +6,6 @@ const TUTORIAL_SCENE := "res://Scene/level_tutorial.tscn"
 const RUN_SCENE := "res://Scene/level_run.tscn"
 
 
-func _ready() -> void:
-	pass
-
-
 func _on_start_pressed() -> void:
 	get_tree().change_scene_to_file(RUN_SCENE if GameManager.tutorial_done else TUTORIAL_SCENE)
 

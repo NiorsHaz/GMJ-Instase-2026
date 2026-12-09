@@ -5,9 +5,9 @@ extends Node2D
 ## Gold comes from the enemies, and only this level spends it.
 
 const ENCOUNTERS := [
-	{"enemies": 2, "place": "The Forgotten Library"},
-	{"enemies": 3, "place": "The Thread District"},
-	{"enemies": 3, "place": "The White Zones"},
+	{"enemies": 2, "place": "The Forgotten Library", "reward": 3},
+	{"enemies": 3, "place": "The Thread District", "reward": 5},
+	{"enemies": 3, "place": "The White Zones", "reward": 7},
 ]
 const GOLD_PER_KILL := 10
 const GOLD_PER_CLEAR := 15
@@ -179,15 +179,26 @@ func _start_boss() -> void:
 
 
 func _grant_word() -> WordStats:
-	## One new word per cleared fight, as the GDD says. Gold if none is left.
+	## One fixed word per cleared fight, as the GDD says. Gold if none is left.
 	var catalog := _catalog()
 	var book := _player_book()
 	if catalog == null or book == null:
 		return null
+	# Fixed reward for this place.
+	var reward_id := 0
+	if encounter_index >= 0 and encounter_index < ENCOUNTERS.size():
+		reward_id = int(ENCOUNTERS[encounter_index].get("reward", 0))
+	var word: WordStats = null
+	if reward_id > 0:
+		word = catalog.find_by_id(reward_id)
+	if word != null and not GameManager.owns(word.id):
+		GameManager.own(word, book)
+		return word
+	# Fallback: any word the player does not own yet.
 	var pool: Array[WordStats] = []
-	for word in catalog.find_all():
-		if not GameManager.owns(word.id):
-			pool.append(word)
+	for w in catalog.find_all():
+		if not GameManager.owns(w.id):
+			pool.append(w)
 	if pool.is_empty():
 		GameManager.add_gold(WORD_FALLBACK_GOLD)
 		return null
