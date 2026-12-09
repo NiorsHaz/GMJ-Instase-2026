@@ -124,6 +124,9 @@ func _draw_hand() -> void:
 		draw_string(font, Vector2(left, rect.position.y + rect.size.y * 0.5), "Damage : " + str(tile.damage), HORIZONTAL_ALIGNMENT_LEFT, width, font_size, Color.WHITE)
 		draw_string(font, Vector2(left, rect.position.y + rect.size.y * 0.7), "Range : " + str(tile.range_distance), HORIZONTAL_ALIGNMENT_LEFT, width, font_size, Color.WHITE)
 		draw_string(font, Vector2(left, rect.position.y + rect.size.y * 0.9), "CD : " + str(tile.cooldown_max), HORIZONTAL_ALIGNMENT_LEFT, width, font_size, Color.WHITE)
+	if not deck.draw_pile.is_empty():
+		var text_pos := Vector2(layout.screen.x * layout.hand_x, layout.screen.y * (layout.hand_y + LevelLayout.HAND_ROWS * layout.hand_step))
+		draw_string(font, text_pos, "Deck : " + str(deck.draw_pile.size()), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)
 
 
 func _draw_queue() -> void:

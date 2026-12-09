@@ -91,6 +91,7 @@ func _after_player_action() -> void:
 	GridOccupancy.sync(grid, player, enemies)
 	_plan_enemies()
 	deck.tick_cooldowns()
+	deck.draw_hand()
 	redraw_requested.emit()
 	check_end_conditions()
 

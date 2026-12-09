@@ -16,20 +16,20 @@ Note: the Google Doc opens read-only for me, so this file holds the comments.
 | 1.3 Platform | Done | PC, Godot 4.7, compatibility renderer. |
 | 2 Story and setting | Not started | No dialogue, no cutscenes, no Concise fight dialogue. |
 | 3.1 Core loop | Done (first version) | Fight -> gold and a new word -> shop -> next fight -> boss. `Scene/level_run.tscn` runs 3 fights, a shop after each one, then the boss. |
-| 3.3 Core mechanics | Partial | Move on a 6 cell line, select cards into a queue, range and facing decide hits, cooldowns, enemy stun field (not used by any card yet). The hand holds every owned word: up to 5 per column, then a second column. |
+| 3.3 Core mechanics | Partial | Move on a 6 cell line, select cards into a queue, range and facing decide hits, cooldowns, enemy stun field (not used by any card yet). The hand holds 4 cards. Every other owned word waits in the draw pile, and used cards go to the cooldown pile, then back to the draw pile. |
 | 3.4 Controls | Done | Arrows move, Enter turns the Librarian, E or right click runs the turn, left click selects or removes a card, R restarts after the end. |
 | 3.5 Win / loss | Done | All enemies plus the boss down = victory. 0 PV = game over. |
 | 3.6 Balancing | First pass | Player 10 PV. Enemy 10 PV, 1 damage. Boss 20 PV, 2 damage. Gold 10 per kill, 15 per cleared fight. |
-| 4.1 Progression | Partial | Only the book grows: one free word per cleared fight, plus bought words. Every owned word is in the hand. No level or skill tree. |
+| 4.1 Progression | Partial | Only the book grows: one free word per cleared fight, plus bought words. Every owned word is in the deck, and the hand holds 4 of them. No level or skill tree. |
 | 4.2 Economy | Done (first version) | Gold from kills and from cleared fights. Spent in the shop on words from 20 to 120 gold. |
-| 4.3 Inventory | Partial | One book, `max_word = 10`, and the hand shows all of it. No items, no rarity. |
+| 4.3 Inventory | Partial | One book, `max_word = 10`, and the deck holds all of it. No items, no rarity. |
 | 4.4 Skills | Not started | Replaced for now by the words themselves. |
 | 4.5 Enemy AI | Partial | One archetype: turn, move, shoot at 1 cell and only in front. |
 | 5.1 World | Partial | One straight line of 6 cells, the player always goes right. |
 | 5.2 Levels | Done (first version) | Tutorial of 5 steps (`Scene/level_tutorial.tscn`), then the run level with 3 places and the boss. |
 | 6.1 Visual style | Partial | Green sketch art for the Librarian and the boss, sepia library background, code VFX (rings, sparks, numbers). |
 | 6.2 UI/UX | Partial | Main menu, tutorial banner, battle HUD (cards, queue, hearts, gold), shop, end overlay. |
-| 7.3 Save system | Done (first version) | `user://run_save.cfg` keeps the tutorial flag, the gold, the owned words, the health and the fight number. The menu goes straight to the run when the tutorial is done. A run that ends starts again from fight 1. |
+| 7.3 Save system | Done (first version) | `user://run_save.cfg` keeps the tutorial flag, the gold, the owned words, the health and the fight number. The menu goes straight to the run when the tutorial is done, and shows a "New run" button that throws the saved run away. A run that ends starts again from fight 1. |
 
 ### Where the new code is
 
@@ -65,7 +65,7 @@ Note: the Google Doc opens read-only for me, so this file holds the comments.
 
 ### Milestone B - the run layer (about 3 weeks)
 
-1. **Save the run - done (first version).** The save is in `user://run_save.cfg` and the menu continues the run with no "Continue" button yet. Next step: a separate Continue button, and one save slot per profile.
+1. **Save the run - done (first version).** The save is in `user://run_save.cfg` and the menu continues the run with no "Continue" button yet. Next step: separate Start and Continue buttons, and one save slot per profile.
 2. **Lexicon and pages.** A menu that lists owned words, with locked words shown as abbreviations.
 3. **Shelf progression.** The library shelves fill with books for each unlocked word, and the background gets warmer. This is the doc's main visual promise.
 4. **Death screen.** The door closes and opens again, with one line that changes each run.
