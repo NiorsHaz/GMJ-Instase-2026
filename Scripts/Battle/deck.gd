@@ -6,7 +6,6 @@ extends RefCounted
 ## The hand holds a few cards. The rest wait in the draw pile.
 ## A used card waits in the cooldown pile, then goes back to the draw pile.
 
-const FALLBACK_HAND_SIZE := 3
 const DEFAULT_HAND_SIZE := 4
 const FALLBACK_COOLDOWN := 2
 
@@ -46,8 +45,6 @@ func setup(book: Bookstats, wanted_hand_size: int = DEFAULT_HAND_SIZE) -> void:
 		if cooldown <= 0:
 			cooldown = FALLBACK_COOLDOWN
 		draw_pile.append(ActionTile.new(word.name, Color.RED, word.damage, word.range, cooldown))
-	while draw_pile.size() < FALLBACK_HAND_SIZE:
-		draw_pile.append(ActionTile.new("Attack " + str(draw_pile.size() + 1), Color.DODGER_BLUE, 1, 1, FALLBACK_COOLDOWN))
 	draw_hand()
 
 
@@ -55,9 +52,12 @@ func draw_hand() -> void:
 	## Moves cards from the draw pile to the hand until the hand is full.
 	if draw_pile.is_empty():
 		return
+	var moved := false
 	while hand.size() < hand_size and not draw_pile.is_empty():
 		hand.append(draw_pile.pop_front())
-	queue_changed.emit()
+		moved = true
+	if moved:
+		queue_changed.emit()
 
 
 func add_tile(tile: ActionTile) -> void:

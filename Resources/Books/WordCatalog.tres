@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="WordDatabases" format=3]
+[gd_resource type="Resource" script_class="WordDatabases" format=3 uid="uid://6xfwmg5tgybg"]
 
 [ext_resource type="Script" uid="uid://c1indbunfrib1" path="res://Scripts/Classes/word_database.gd" id="1_db"]
-[ext_resource type="Script" path="res://Scripts/Classes/words_stats.gd" id="2_word"]
+[ext_resource type="Script" uid="uid://bsr1qakdb1j8g" path="res://Scripts/Classes/words_stats.gd" id="2_word"]
 
 [sub_resource type="Resource" id="Word_ode"]
 script = ExtResource("2_word")

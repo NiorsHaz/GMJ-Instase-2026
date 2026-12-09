@@ -138,7 +138,7 @@ text = "Librarian"
 label_settings = SubResource("LabelSettings_m48tj")
 
 [node name="9185914" type="Sprite2D" parent="Anjara" unique_id=683393328]
-position = Vector2(695.0, 318.0)
+position = Vector2(695, 318)
 rotation = -0.093488716
 scale = Vector2(0.013, 0.013)
 texture = ExtResource("10_m48tj")
@@ -164,7 +164,7 @@ text = "Library assistant"
 label_settings = SubResource("LabelSettings_m48tj")
 
 [node name="9185915" type="Sprite2D" parent="Haja" unique_id=271173077]
-position = Vector2(733.5, 500.0)
+position = Vector2(733.5, 500)
 rotation = 0.3378861
 scale = Vector2(0.013, 0.013)
 texture = ExtResource("10_m48tj")
