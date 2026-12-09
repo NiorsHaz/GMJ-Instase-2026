@@ -11,10 +11,12 @@ var owned_word_ids: Array[int] = []
 
 
 func reset_run(book: Bookstats = null) -> void:
-	## Starts a new run. The words of the starting book are owned from the start.
+	## Starts a new run. The book goes back to its starting words, because a
+	## bought word lives in the book resource, which outlives a scene reload.
 	gold = 0
 	owned_word_ids.clear()
 	if book != null:
+		book.reset_words()
 		owned_word_ids = book.word_ids.duplicate()
 	gold_changed.emit(gold)
 	words_changed.emit()

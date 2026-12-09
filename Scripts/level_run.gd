@@ -274,7 +274,6 @@ func _input(event: InputEvent) -> void:
 		return
 	if director.phase == BattleDirector.Phase.ENDED:
 		if _is_key_press(event, KEY_R):
-			GameManager.reset_run(null)
 			get_tree().reload_current_scene()
 		return
 	if shop != null or not director.can_act():

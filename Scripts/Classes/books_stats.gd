@@ -17,6 +17,14 @@ extends Resource
 @export_group("book_words")
 @export var word_database: WordDatabases
 @export var word_ids: Array[int] = []
+## The words a new run starts with. Buying words never changes this list.
+@export var start_word_ids: Array[int] = []
+
+
+func reset_words() -> void:
+	## Puts the book back to its starting words.
+	if not start_word_ids.is_empty():
+		word_ids = start_word_ids.duplicate()
 
 func get_words() -> Array[WordStats]:
 	var result: Array[WordStats] = []

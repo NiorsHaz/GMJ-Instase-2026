@@ -11,6 +11,7 @@ desc = "The words you still remember."
 max_word = 10
 word_database = ExtResource("2_catalog")
 word_ids = Array[int]([2, 4, 6, 1])
+start_word_ids = Array[int]([2, 4, 6, 1])
 book_type_name = "Poetry"
 book_type_desc = "Old poems, kept for the sound of them."
 metadata/_custom_type_script = "uid://b8tu4qv4l0ghw"
