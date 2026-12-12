@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="PlayersStats" format=3 uid="uid://ti7suai3lmas"]
+
+[ext_resource type="Texture2D" uid="uid://cq5mdkqy67iq2" path="res://Assets/Images/In-game/Anjara-Sketch.png" id="1_in84n"]
+[ext_resource type="Resource" path="res://Resources/Books/StarterBook.tres" id="2_sgwbp"]
+[ext_resource type="Texture2D" uid="uid://b4k20unmmrdgh" path="res://Assets/Images/Protagonists/prota_2.png" id="3_q2hns"]
+[ext_resource type="Script" uid="uid://ldf5r1uwc56p" path="res://Scripts/Classes/players_stats.gd" id="4_mo88k"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_58ae2"]
+atlas = ExtResource("1_in84n")
+region = Rect2(0, 1331, 847, 1031)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ivevv"]
+atlas = ExtResource("1_in84n")
+region = Rect2(1347, 1331, 847, 1031)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_r6jsd"]
+atlas = ExtResource("1_in84n")
+region = Rect2(1347, 0, 847, 1031)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p6qlh"]
+atlas = ExtResource("1_in84n")
+region = Rect2(2694, 0, 847, 1031)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_r6jsd"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_58ae2")
+}],
+"loop": 1,
+"name": &"chant",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ivevv")
+}],
+"loop": 0,
+"name": &"die",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_r6jsd")
+}],
+"loop": 0,
+"name": &"hurt",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_p6qlh")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 5.0
+}]
+
+[resource]
+script = ExtResource("4_mo88k")
+icon = ExtResource("3_q2hns")
+animations = SubResource("SpriteFrames_r6jsd")
+book = ExtResource("2_sgwbp")
+name = "Anjara"

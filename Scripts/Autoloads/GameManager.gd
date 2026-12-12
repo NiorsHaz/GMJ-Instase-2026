@@ -16,6 +16,7 @@ var tutorial_done := false
 var run_active := false
 var run_encounter := 0
 var run_health := 0
+var selected_player: PlayersStats = null
 
 
 func _ready() -> void:
@@ -23,16 +24,23 @@ func _ready() -> void:
 
 
 func reset_run(book: Bookstats = null) -> void:
-	## Starts a new run. The book goes back to its starting words, because a
-	## bought word lives in the book resource, which outlives a scene reload.
 	gold = 0
 	owned_word_ids.clear()
+
+	if selected_player != null:
+		selected_player = selected_player.duplicate(true)
+		selected_player.gold = 0
+		selected_player.pv = selected_player.pv_max
+
+		if book == null:
+			book = selected_player.book
+
 	if book != null:
 		book.reset_words()
 		owned_word_ids = book.word_ids.duplicate()
+
 	gold_changed.emit(gold)
 	words_changed.emit()
-
 
 func begin_run(book: Bookstats = null) -> void:
 	## A new run from the first fight. It replaces any saved run.
@@ -73,14 +81,23 @@ func finish_tutorial() -> void:
 func add_gold(amount: int) -> void:
 	if amount <= 0:
 		return
+
 	gold += amount
+
+	if selected_player != null:
+		selected_player.gold = gold
+
 	gold_changed.emit(gold)
 
-
 func spend(amount: int) -> bool:
-	if amount > gold:
+	if amount < 0 or amount > gold:
 		return false
+
 	gold -= amount
+
+	if selected_player != null:
+		selected_player.gold = gold
+
 	gold_changed.emit(gold)
 	return true
 

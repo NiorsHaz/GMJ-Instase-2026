@@ -45,22 +45,40 @@ func _ready() -> void:
 	_build_grid()
 	get_viewport().size_changed.connect(_on_viewport_resized)
 
-	player = ActorFactory.spawn_player(self, grid)
+	# Retrieve selected character
+	var selected_stats: PlayersStats = GameManager.selected_player
+
+	if selected_stats == null:
+		push_error("No character selected!")
+		return
+
+	# Spawn selected character
+	player = ActorFactory.spawn_player(self, grid, selected_stats)
+
+	if player == null:
+		push_error("Failed to spawn selected player!")
+		return
+
+	# Resume existing run or initialize a new one
 	_resume_or_begin_run()
+
 	deck.queue_changed.connect(_on_deck_queue_changed)
 	_build_gold_label()
 
+	# Initialize director
 	director = BattleDirector.new()
 	director.name = "BattleDirector"
 	director.auto_boss = false
 	director.game_over_scene = ""
 	director.victory_scene = ""
 	add_child(director)
+
 	director.setup(grid, deck, player)
 	director.redraw_requested.connect(_redraw)
 	director.encounter_cleared.connect(_on_encounter_cleared)
 	director.enemy_defeated.connect(_on_enemy_defeated)
 
+	# Initialize HUD
 	hud = BattleHud.new()
 	hud.name = "BattleHud"
 	hud.grid = grid
@@ -70,6 +88,7 @@ func _ready() -> void:
 	hud.enemies = director.enemies
 	add_child(hud)
 
+	# Start at the saved encounter or the boss
 	if GameManager.run_encounter >= LEVELS.size():
 		_start_boss()
 	else:

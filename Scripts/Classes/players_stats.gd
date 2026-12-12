@@ -13,3 +13,4 @@ class_name PlayersStats extends Resource
 @export var icon : Texture2D
 @export var animations : SpriteFrames
 @export var book : Bookstats
+@export var name : String

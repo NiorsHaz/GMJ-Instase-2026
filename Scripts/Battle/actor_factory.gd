@@ -8,17 +8,30 @@ const ENEMY_SCENE := preload("res://Scene/Enemy/enemy.tscn")
 const BOSS_SCENE := preload("res://Scene/boss.tscn")
 const DEFAULT_BOSS_SIZE := 2
 
-
-static func spawn_player(parent: Node, grid: BattleGrid) -> Node2D:
+static func spawn_player(
+	parent: Node,
+	grid: BattleGrid,
+	stats: PlayersStats
+) -> Node2D:
 	if parent == null or grid == null or grid.size() == 0:
 		return null
+
+	if stats == null:
+		push_error("No PlayersStats resource provided.")
+		return null
+
 	var player: Node2D = PLAYER_SCENE.instantiate()
+
+	# Give the player an independent copy of the resource.
+	player.set("stats", stats.duplicate(true))
+
 	parent.add_child(player)
 	player.z_index = 10
 	player.call("setup_position", grid.actor_position(0), 0)
-	grid.occupy(0, player)
-	return player
 
+	grid.occupy(0, player)
+
+	return player
 
 static func spawn_enemy(parent: Node, grid: BattleGrid, index: int) -> Node2D:
 	if parent == null or grid == null or not grid.is_inside(index):
