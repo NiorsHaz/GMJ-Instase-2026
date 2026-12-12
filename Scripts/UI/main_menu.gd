@@ -4,6 +4,17 @@ extends Node2D
 
 const TUTORIAL_SCENE := "res://Scene/level_tutorial.tscn"
 const RUN_SCENE := "res://Scene/level_run.tscn"
+const LEXICON_SCENE := "res://Scenes/UI/lexicon.tscn"
+
+
+func _ready() -> void:
+	var btn := Button.new()
+	btn.text = "Lexicon"
+	btn.position = Vector2(20, 20)
+	btn.pressed.connect(func() -> void:
+		get_tree().change_scene_to_file(LEXICON_SCENE)
+	)
+	add_child(btn)
 
 
 func _on_start_pressed() -> void:

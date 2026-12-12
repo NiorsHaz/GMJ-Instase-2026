@@ -46,11 +46,9 @@ func execute_prepared_action(grid: BattleGrid, player: Node2D) -> void:
 			print(stats.name, " attaque à distance !")
 			if player.has_method("take_damage"):
 				var player_index = int(player.get("current_cell_index"))
-				var offset = player_index - current_cell_index
-				var is_in_front = (facing_direction == 1 and offset > 0) or (facing_direction == -1 and offset < 0)
-				var distance = abs(offset)
 				var max_range = stats.range_right if facing_direction == 1 else stats.range_left
-				if is_in_front and distance <= max_range:
+				var in_range := AttackResolver.in_range(current_cell_index, GridOccupancy.actor_size(self), facing_direction, player_index, 1, max_range)
+				if in_range:
 					var dmg := attack_damage()
 					player.call("take_damage", dmg)
 					print("Touché ! Le joueur subit ", dmg, " dégâts à distance.")
@@ -107,6 +105,10 @@ func take_damage(amount: int) -> void:
 	print(stats.name, " HP: ", health, "/", stats.hp)
 	Vfx.hit(get_parent(), global_position, Color.WHITE)
 	Vfx.damage_number(get_parent(), global_position + Vector2(0, -88), amount, Color.YELLOW)
+	var p := get_parent()
+	var hud = p.get("hud") if p != null else null
+	if is_instance_valid(hud):
+		hud.flash_cell(current_cell_index, Color(1.0, 0.8, 0.3, 0.5))
 	if health <= 0:
 		die()
 		return
@@ -118,12 +120,8 @@ func take_damage(amount: int) -> void:
 		animation.play("idle")
 
 func can_attack_player(player_cell_index: int) -> bool:
-	var distance = player_cell_index - current_cell_index
-	if distance < 0 and facing_direction == -1:
-		return abs(distance) <= stats.range_left
-	if distance > 0 and facing_direction == 1:
-		return distance <= stats.range_right
-	return false
+	var max_range = stats.range_right if facing_direction == 1 else stats.range_left
+	return AttackResolver.in_range(current_cell_index, GridOccupancy.actor_size(self), facing_direction, player_cell_index, 1, max_range)
 
 func die() -> void:
 	Vfx.death(get_parent(), global_position, Color(0.9, 0.25, 0.3), 1.4)

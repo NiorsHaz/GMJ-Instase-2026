@@ -109,15 +109,7 @@ func execute_boss_attack(player: Node2D, attack_type: String) -> void:
 				print("-> Le joueur est touché par l'onde de choc à distance.")
 
 func is_player_in_range(player_index: int, max_range: int) -> bool:
-	var boss_left = current_cell_index
-	var boss_right = current_cell_index + boss_size - 1
-	var distance_left = boss_left - player_index
-	var distance_right = player_index - boss_right
-	if facing_direction == -1 and distance_left > 0 and distance_left <= max_range:
-		return true
-	if facing_direction == 1 and distance_right > 0 and distance_right <= max_range:
-		return true
-	return false
+	return AttackResolver.in_range(current_cell_index, boss_size, facing_direction, player_index, 1, max_range)
 
 func can_attack_player(player_cell_index: int) -> bool:
 	return is_player_in_range(player_cell_index, 2)
@@ -153,6 +145,11 @@ func take_damage(amount: int) -> void:
 	HitFlash.flash(animation, Color.WHITE)
 	Vfx.hit(get_parent(), global_position, Color(1.0, 0.75, 0.3), 1.8)
 	Vfx.damage_number(get_parent(), global_position + Vector2(0, -185), amount, Color(1.0, 0.85, 0.4), 24)
+	var p := get_parent()
+	var hud = p.get("hud") if p != null else null
+	if is_instance_valid(hud):
+		for i in boss_size:
+			hud.flash_cell(current_cell_index + i, Color(1.0, 0.8, 0.3, 0.5))
 	print("Boss subit ", amount, " dégâts. PV restants : ", health)
 	if health <= 0:
 		die()

@@ -1,8 +1,9 @@
 [gd_scene format=3 uid="uid://cl3hdih4wx46e"]
 
 [ext_resource type="Script" uid="uid://cafvnwp78flsk" path="res://Scripts/player.gd" id="1_kelma"]
-[ext_resource type="Resource" uid="uid://ti7suai3lmas" path="res://Resources/Players/Anjara.tres" id="2_xa75v"]
+[ext_resource type="Script" uid="uid://ldf5r1uwc56p" path="res://Scripts/Classes/players_stats.gd" id="3_xa75v"]
 [ext_resource type="Texture2D" uid="uid://cq5mdkqy67iq2" path="res://Assets/Images/In-game/Anjara-Sketch.png" id="5_ivevv"]
+[ext_resource type="Resource" uid="uid://dfxva37j5w31o" path="res://Resources/Books/StarterBook.tres" id="5_r6jsd"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_58ae2"]
 atlas = ExtResource("5_ivevv")
@@ -55,17 +56,22 @@ animations = [{
 "speed": 5.0
 }]
 
+[sub_resource type="Resource" id="Resource_q1uoi"]
+script = ExtResource("3_xa75v")
+animations = SubResource("SpriteFrames_r6jsd")
+book = ExtResource("5_r6jsd")
+
 [sub_resource type="CircleShape2D" id="CircleShape2D_evsvj"]
 
 [node name="Player" type="CharacterBody2D" unique_id=548813844]
 script = ExtResource("1_kelma")
-stats = ExtResource("2_xa75v")
+stats = SubResource("Resource_q1uoi")
 
 [node name="animation" type="AnimatedSprite2D" parent="." unique_id=1085514089]
 position = Vector2(0, 9.4)
 scale = Vector2(0.12, 0.12)
 sprite_frames = SubResource("SpriteFrames_r6jsd")
-animation = &"chant"
+animation = &"hurt"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=361133972]
 shape = SubResource("CircleShape2D_evsvj")

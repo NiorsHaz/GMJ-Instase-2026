@@ -23,3 +23,5 @@ var hit_type: int = 0
 @export_group("word_combat_stats")
 @export var range: int = 0
 @export var cooldown: int = 0
+@export_enum("straight", "single", "zone")
+var attack_scope: String = "zone"

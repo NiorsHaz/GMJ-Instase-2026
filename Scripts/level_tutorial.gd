@@ -194,12 +194,41 @@ func execute_queue_tutorial() -> void:
 	var enemy_hit := false
 	for tile in deck.take_queue():
 		var player_index := int(player.get("current_cell_index"))
-		for enemy in enemies:
-			if not GridOccupancy.is_alive(enemy):
-				continue
-			var distance := int(enemy.get("current_cell_index")) - player_index
-			if distance > 0 and distance <= tile.range_distance:
-				enemy.call("take_damage", tile.damage)
+		if tile.is_zone_target():
+			for enemy in enemies:
+				if not GridOccupancy.is_alive(enemy):
+					continue
+				var enemy_index := int(enemy.get("current_cell_index"))
+				var distance := absi(enemy_index - player_index)
+				if distance > 0 and distance <= tile.range_distance:
+					enemy.call("take_damage", tile.damage)
+					enemy_hit = true
+					print("Tuto : ennemi touché !")
+		elif tile.is_single_target():
+			for enemy in enemies:
+				if not GridOccupancy.is_alive(enemy):
+					continue
+				var enemy_index := int(enemy.get("current_cell_index"))
+				var distance := absi(enemy_index - player_index)
+				if distance == tile.range_distance:
+					enemy.call("take_damage", tile.damage)
+					enemy_hit = true
+					print("Tuto : ennemi touché !")
+		else:
+			var best_enemy: Node2D = null
+			var best_distance := -1
+			for enemy in enemies:
+				if not GridOccupancy.is_alive(enemy):
+					continue
+				var enemy_index := int(enemy.get("current_cell_index"))
+				var distance := absi(enemy_index - player_index)
+				if distance == 0 or distance > tile.range_distance:
+					continue
+				if best_distance == -1 or distance < best_distance:
+					best_distance = distance
+					best_enemy = enemy
+			if best_enemy != null:
+				best_enemy.call("take_damage", tile.damage)
 				enemy_hit = true
 				print("Tuto : ennemi touché !")
 	_sync_occupancy()

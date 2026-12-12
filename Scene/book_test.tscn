@@ -1,0 +1,142 @@
+[gd_scene format=3 uid="uid://dpk624qmrkeyp"]
+
+[ext_resource type="Script" uid="uid://bob3djtw0jdb" path="res://Scripts/book_test.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://cr2iveua2xsoa" path="res://Assets/Images/UI/parchment.jpg" id="2_l4qv2"]
+
+[node name="BookTest" type="Control" unique_id=196529289]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Background" type="ColorRect" parent="." unique_id=257646600]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.15, 0.12, 0.1, 1)
+
+[node name="Book" type="Control" parent="." unique_id=618231330]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -320.0
+offset_top = -220.0
+offset_right = 320.0
+offset_bottom = 220.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="LeftPage" type="TextureRect" parent="Book" unique_id=1992089320]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_right = 320.0
+grow_vertical = 2
+texture = ExtResource("2_l4qv2")
+expand_mode = 1
+
+[node name="PageLabel" type="Label" parent="Book/LeftPage" unique_id=706174673]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -40.0
+offset_top = -20.0
+offset_right = 40.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Page 1"
+horizontal_alignment = 1
+
+[node name="RightPage" type="TextureRect" parent="Book" unique_id=1893458301]
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -320.0
+grow_horizontal = 0
+grow_vertical = 2
+texture = ExtResource("2_l4qv2")
+expand_mode = 1
+
+[node name="PageLabel" type="Label" parent="Book/RightPage" unique_id=1195478063]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -40.0
+offset_top = -20.0
+offset_right = 40.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Page 2"
+horizontal_alignment = 1
+
+[node name="Flipper" type="TextureRect" parent="Book" unique_id=711925804]
+visible = false
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -320.0
+grow_horizontal = 0
+grow_vertical = 2
+texture = ExtResource("2_l4qv2")
+expand_mode = 1
+
+[node name="PageLabel" type="Label" parent="Book/Flipper" unique_id=130096011]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -40.0
+offset_top = -20.0
+offset_right = 40.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Page 2"
+horizontal_alignment = 1
+
+[node name="UI" type="HBoxContainer" parent="." unique_id=1781754628]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -60.0
+grow_horizontal = 2
+grow_vertical = 0
+alignment = 1
+
+[node name="PrevButton" type="Button" parent="UI" unique_id=898198359]
+layout_mode = 2
+text = "Previous"
+
+[node name="Status" type="Label" parent="UI" unique_id=1118099357]
+layout_mode = 2
+text = "Pages 1-2 of 4"
+horizontal_alignment = 1
+
+[node name="NextButton" type="Button" parent="UI" unique_id=758995533]
+layout_mode = 2
+text = "Next"

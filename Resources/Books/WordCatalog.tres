@@ -15,7 +15,7 @@ desc = "A charge"
 hit_type = 1
 range = 5
 cooldown = 2
-metadata/_custom_type_script = "uid://dl3lc6jj1tdvx"
+attack_scope = "straight"
 
 [sub_resource type="Resource" id="Word_verse"]
 script = ExtResource("2_word")
@@ -29,7 +29,6 @@ desc = "Feels like a hand slap"
 hit_type = 1
 range = 5
 cooldown = 1
-metadata/_custom_type_script = "uid://dl3lc6jj1tdvx"
 
 [sub_resource type="Resource" id="Word_melancholy"]
 script = ExtResource("2_word")
@@ -44,7 +43,7 @@ desc = "Saying this and it will shock your enemies"
 hit_type = 2
 range = 4
 cooldown = 5
-metadata/_custom_type_script = "uid://dl3lc6jj1tdvx"
+attack_scope = "single"
 
 [sub_resource type="Resource" id="Word_sonnet"]
 script = ExtResource("2_word")
@@ -57,7 +56,6 @@ type_name = "Agressive"
 desc = "Short and sharp"
 range = 2
 cooldown = 1
-metadata/_custom_type_script = "uid://dl3lc6jj1tdvx"
 
 [sub_resource type="Resource" id="Word_serenade"]
 script = ExtResource("2_word")
@@ -71,7 +69,6 @@ desc = "Sung from far away"
 hit_type = 1
 range = 4
 cooldown = 2
-metadata/_custom_type_script = "uid://dl3lc6jj1tdvx"
 
 [sub_resource type="Resource" id="Word_rose"]
 script = ExtResource("2_word")
@@ -84,7 +81,6 @@ type_name = "Agressive"
 desc = "Close, but it stings"
 range = 1
 cooldown = 2
-metadata/_custom_type_script = "uid://dl3lc6jj1tdvx"
 
 [sub_resource type="Resource" id="Word_ballad"]
 script = ExtResource("2_word")
@@ -97,7 +93,6 @@ type_name = "Agressive"
 desc = "A long story that lands hard"
 range = 3
 cooldown = 3
-metadata/_custom_type_script = "uid://dl3lc6jj1tdvx"
 
 [sub_resource type="Resource" id="Word_haiku"]
 script = ExtResource("2_word")
@@ -110,7 +105,6 @@ type_name = "Agressive"
 desc = "Three lines, all of them fast"
 range = 6
 cooldown = 1
-metadata/_custom_type_script = "uid://dl3lc6jj1tdvx"
 
 [sub_resource type="Resource" id="Word_rondeau"]
 script = ExtResource("2_word")
@@ -123,7 +117,6 @@ type_name = "Agressive"
 desc = "It comes back every turn"
 range = 1
 cooldown = 2
-metadata/_custom_type_script = "uid://dl3lc6jj1tdvx"
 
 [sub_resource type="Resource" id="Word_elegy"]
 script = ExtResource("2_word")
@@ -136,7 +129,6 @@ type_name = "Insult"
 desc = "Sad, but it reaches far"
 range = 6
 cooldown = 3
-metadata/_custom_type_script = "uid://dl3lc6jj1tdvx"
 
 [resource]
 script = ExtResource("1_db")

@@ -11,6 +11,8 @@ extends Resource
 @export var icon: Texture2D
 @export var range_left: int = 1
 @export var range_right: int = 1
+@export_enum("straight", "single", "zone")
+var attack_scope: String = "straight"
 @export var animations: SpriteFrames
 
 @export_group("enemy_type_stats")

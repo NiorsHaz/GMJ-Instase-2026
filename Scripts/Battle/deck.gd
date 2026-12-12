@@ -42,7 +42,7 @@ func setup(book: Bookstats, wanted_hand_size: int = DEFAULT_HAND_SIZE) -> void:
 		words.shuffle()
 	for word in words:
 		var cooldown := word.cooldown if word.cooldown > 0 else FALLBACK_COOLDOWN
-		draw_pile.append(ActionTile.new(word.name, Color.RED, word.damage, word.range, cooldown, word.type_name, word.desc))
+		draw_pile.append(ActionTile.new(word.name, Color.RED, word.damage, word.range, cooldown, word.type_name, word.desc, word.attack_scope))
 	draw_hand()
 
 

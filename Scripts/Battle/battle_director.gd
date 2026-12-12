@@ -116,29 +116,49 @@ func _plan_enemies() -> void:
 func _apply_tile(tile: ActionTile) -> void:
 	var player_index := int(player.get("current_cell_index"))
 	var facing := int(player.get("facing_direction"))
-	var hit_any := false
+	## Collect every enemy in range, with its distance to the player.
+	var candidates: Array[Node2D] = []
+	var distances: Dictionary = {}
 	for enemy in enemies:
 		if not GridOccupancy.is_alive(enemy):
 			continue
-		if _tile_hits(tile, player_index, facing, enemy):
-			enemy.call("take_damage", tile.damage)
-			hit_any = true
-			if not GridOccupancy.is_alive(enemy):
-				enemy_defeated.emit(enemy)
-			print(tile.tile_name, " (portée ", tile.range_distance, ") inflige ", tile.damage, " dégâts.")
-	if not hit_any:
+		var enemy_index := int(enemy.get("current_cell_index"))
+		var enemy_size := GridOccupancy.actor_size(enemy)
+		var distance := AttackResolver.nearest_distance(player_index, 1, facing, enemy_index, enemy_size, tile.range_distance)
+		if distance < 0:
+			continue
+		candidates.append(enemy)
+		distances[enemy] = distance
+	if candidates.is_empty():
 		print(tile.tile_name, " rate sa cible (aucun ennemi à portée).")
+		deck.retire(tile)
+		return
+	## Pick targets by attack scope.
+	var targets: Array[Node2D] = []
+	if tile.is_zone_target():
+		targets = candidates
+	elif tile.is_single_target():
+		## Single: hit the enemy on the n-th cell (distance == range).
+		for enemy in candidates:
+			if int(distances[enemy]) == tile.range_distance:
+				targets.append(enemy)
+	else:
+		## Straight: hit the closest enemy in range.
+		var best := candidates[0]
+		for enemy in candidates:
+			if int(distances[enemy]) < int(distances[best]):
+				best = enemy
+		targets = [best]
+	if targets.is_empty():
+		print(tile.tile_name, " rate sa cible (aucun ennemi à portée).")
+		deck.retire(tile)
+		return
+	for target in targets:
+		target.call("take_damage", tile.damage)
+		if not GridOccupancy.is_alive(target):
+			enemy_defeated.emit(target)
+	print(tile.tile_name, " (portée ", tile.range_distance, ") inflige ", tile.damage, " dégâts.")
 	deck.retire(tile)
-
-
-func _tile_hits(tile: ActionTile, player_index: int, facing: int, enemy: Node) -> bool:
-	var enemy_index := int(enemy.get("current_cell_index"))
-	for i in GridOccupancy.actor_size(enemy):
-		var cell_index := enemy_index + i
-		var distance := cell_index - player_index if facing == 1 else player_index - cell_index
-		if distance > 0 and distance <= tile.range_distance:
-			return true
-	return false
 
 
 # ---------------------------------------------------------------

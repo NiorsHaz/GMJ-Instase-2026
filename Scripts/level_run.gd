@@ -13,7 +13,7 @@ const LEVELS := [
 	{"type": "shop", "place": "The Quiet Shelf"},
 	{"type": "fight", "enemies": 4, "place": "The Final Chapter", "reward": 10},
 ]
-const BOSS_LINES := ["Words are heavy.", "Words are.", "Words.", "W."]
+const BOSS_LINES := ["Words are heavy.", "Words are.", "Words.", "Wbhsds"]
 const GOLD_PER_KILL := 10
 const GOLD_PER_CLEAR := 15
 const WORD_FALLBACK_GOLD := 30
