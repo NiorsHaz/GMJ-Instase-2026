@@ -80,6 +80,7 @@ buying_price = 20
 type_name = "Agressive"
 desc = "Close, but it stings"
 range = 1
+attack_scope = "straight"
 cooldown = 2
 
 [sub_resource type="Resource" id="Word_ballad"]
@@ -116,6 +117,7 @@ buying_price = 70
 type_name = "Agressive"
 desc = "It comes back every turn"
 range = 1
+attack_scope = "straight"
 cooldown = 2
 
 [sub_resource type="Resource" id="Word_elegy"]

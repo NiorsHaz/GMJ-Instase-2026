@@ -14,7 +14,10 @@ func _init(p_name: String,p_color: Color,p_damage: int,p_range: int,p_cooldown: 
 	tile_color = p_color
 	damage = p_damage
 	range_distance = p_range
-	attack_scope = p_scope
+	if p_range <= 1:
+		attack_scope = "straight"
+	else:
+		attack_scope = p_scope
 	cooldown_max = p_cooldown
 	current_cooldown = 0
 	word_type = p_type
@@ -30,10 +33,12 @@ func is_straight_target() -> bool:
 
 func is_single_target() -> bool:
 	## Hits the enemy on the n-th cell, where n is the range.
-	return attack_scope == "single"
+	## Range 1 is always straight, so single is not allowed.
+	return range_distance > 1 and attack_scope == "single"
 
 func is_zone_target() -> bool:
-	return attack_scope == "zone"
+	## Range 1 is always straight, so zone is not allowed.
+	return range_distance > 1 and attack_scope == "zone"
 
 func tick_cooldown() -> bool:
 	if current_cooldown > 0:
