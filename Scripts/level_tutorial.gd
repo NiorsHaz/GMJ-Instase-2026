@@ -12,6 +12,7 @@ enum Step {
 	ATTACK_CAC,
 	SWAP,
 	ATTACK_DIST,
+	ATTACK_SINGLE,
 	KILL_ENEMY,
 	COMPLETED,
 }
@@ -110,30 +111,38 @@ func setup_step(step: Step) -> void:
 	hud.show_hand = false
 	match step:
 		Step.MOVE_RIGHT_LEFT:
-			_set_message("TUTO (1/5) : Appuyez sur [DROITE] pour avancer, puis sur [GAUCHE] pour reculer.")
+			_set_message("TUTO (1/6) : Appuyez sur [DROITE] pour avancer, puis sur [GAUCHE] pour reculer.")
 			move_player_to(0)
 			move_right_done = false
 		Step.ATTACK_CAC:
-			_set_message("TUTO (2/5) : Cliquez sur 'Attaque CAC' puis faites Clic Droit pour frapper !")
+			_set_message("TUTO (2/6) : Attaque de mêlée (portée 1, droit). Cliquez la carte, puis Clic Droit ou E.")
 			move_player_to(1)
 			spawn_enemy_at(2, 5)
-			deck.add_tile(ActionTile.new("Attaque CAC", Color.DODGER_BLUE, 1, 1, 1))
+			deck.add_tile(ActionTile.new("Attaque CAC", Color.DODGER_BLUE, 1, 1, 1, "", "Portée 1 : touche l'ennemi le plus proche", "straight"))
 			hud.show_hand = true
 		Step.SWAP:
-			_set_message("TUTO (3/5) : Avancez sur l'ennemi [DROITE] pour Swapper et passer derrière lui !")
+			_set_message("TUTO (3/6) : Avancez sur l'ennemi [DROITE] pour Swapper et passer derrière lui !")
 			move_player_to(1)
 			spawn_enemy_at(2, 5)
 		Step.ATTACK_DIST:
-			_set_message("TUTO (4/5) : L'ennemi est loin ! Utilisez 'Tir Distant' (Portée 3).")
+			_set_message("TUTO (4/6) : Attaque de zone (portée 3). Touche tous les ennemis à portée.")
 			move_player_to(0)
+			spawn_enemy_at(2, 5)
 			spawn_enemy_at(3, 5)
-			deck.add_tile(ActionTile.new("Tir Distant", Color.ORANGE, 1, 3, 1))
+			deck.add_tile(ActionTile.new("Tir Distant", Color.ORANGE, 1, 3, 1, "", "Portée 3 : zone, touche tous les ennemis", "zone"))
+			hud.show_hand = true
+		Step.ATTACK_SINGLE:
+			_set_message("TUTO (5/6) : Attaque ciblée (portée 3). Touche l'ennemi exactement à portée 3.")
+			move_player_to(0)
+			spawn_enemy_at(2, 5)
+			spawn_enemy_at(3, 5)
+			deck.add_tile(ActionTile.new("Tir Ciblé", Color.MEDIUM_PURPLE, 1, 3, 1, "", "Portée 3 : ciblé, touche l'ennemi à portée 3", "single"))
 			hud.show_hand = true
 		Step.KILL_ENEMY:
-			_set_message("TUTO (5/5) : L'ennemi n'a plus que 1 PV ! Utilisez votre carte pour l'achever.")
+			_set_message("TUTO (6/6) : Coup final (portée 2, droit). Achevez l'ennemi.")
 			move_player_to(0)
 			spawn_enemy_at(2, 1)
-			deck.add_tile(ActionTile.new("Coup Final", Color.RED, 1, 2, 1))
+			deck.add_tile(ActionTile.new("Coup Final", Color.RED, 1, 2, 1, "", "Portée 2 : droit, ennemi le plus proche", "straight"))
 			hud.show_hand = true
 		Step.COMPLETED:
 			_set_message("TUTORIEL TERMINÉ ! Appuyez sur [ENTRÉE] pour lancer le jeu.")
@@ -232,9 +241,17 @@ func execute_queue_tutorial() -> void:
 				enemy_hit = true
 				print("Tuto : ennemi touché !")
 	_sync_occupancy()
+	# Remove defeated enemies so the tutorial can progress.
+	var i := enemies.size() - 1
+	while i >= 0:
+		if not is_instance_valid(enemies[i]) or int(enemies[i].get("health")) <= 0:
+			enemies.remove_at(i)
+		i -= 1
 	if current_step == Step.ATTACK_CAC and enemy_hit:
 		setup_step(Step.SWAP)
 	elif current_step == Step.ATTACK_DIST and enemy_hit:
+		setup_step(Step.ATTACK_SINGLE)
+	elif current_step == Step.ATTACK_SINGLE and enemy_hit:
 		setup_step(Step.KILL_ENEMY)
 	elif current_step == Step.KILL_ENEMY:
 		if enemies.is_empty():
@@ -258,7 +275,7 @@ func _input(event: InputEvent) -> void:
 	var current_index := int(player.get("current_cell_index"))
 	if current_step == Step.MOVE_RIGHT_LEFT:
 		_handle_move_step(event, current_index)
-	elif current_step in [Step.ATTACK_CAC, Step.ATTACK_DIST, Step.KILL_ENEMY]:
+	elif current_step in [Step.ATTACK_CAC, Step.ATTACK_DIST, Step.ATTACK_SINGLE, Step.KILL_ENEMY]:
 		_handle_attack_step(event)
 	elif current_step == Step.SWAP:
 		_handle_swap_step(event, current_index)
