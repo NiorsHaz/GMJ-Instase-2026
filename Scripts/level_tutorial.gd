@@ -111,41 +111,41 @@ func setup_step(step: Step) -> void:
 	hud.show_hand = false
 	match step:
 		Step.MOVE_RIGHT_LEFT:
-			_set_message("TUTO (1/6) : Appuyez sur [DROITE] pour avancer, puis sur [GAUCHE] pour reculer.")
+			_set_message("TUTO (1/6): Press [RIGHT] to move forward, then [LEFT] to move back.")
 			move_player_to(0)
 			move_right_done = false
 		Step.ATTACK_CAC:
-			_set_message("TUTO (2/6) : Attaque de mêlée (portée 1, droit). Cliquez la carte, puis Clic Droit ou E.")
+			_set_message("TUTO (2/6): Melee attack (range 1, straight). Click the card, then Right Click or E.")
 			move_player_to(1)
 			spawn_enemy_at(2, 5)
-			deck.add_tile(ActionTile.new("Attaque CAC", Color.DODGER_BLUE, 1, 1, 1, "", "Portée 1 : touche l'ennemi le plus proche", "straight"))
+			deck.add_tile(ActionTile.new("Melee Attack", Color.DODGER_BLUE, 1, 1, 1, "", "Range 1: hits the closest enemy", "straight"))
 			hud.show_hand = true
 		Step.SWAP:
-			_set_message("TUTO (3/6) : Avancez sur l'ennemi [DROITE] pour Swapper et passer derrière lui !")
+			_set_message("TUTO (3/6): Move onto the enemy [RIGHT] to Swap and pass behind him!")
 			move_player_to(1)
 			spawn_enemy_at(2, 5)
 		Step.ATTACK_DIST:
-			_set_message("TUTO (4/6) : Attaque de zone (portée 3). Touche tous les ennemis à portée.")
+			_set_message("TUTO (4/6): Zone attack (range 3). Hits all enemies in range.")
 			move_player_to(0)
 			spawn_enemy_at(2, 5)
 			spawn_enemy_at(3, 5)
-			deck.add_tile(ActionTile.new("Tir Distant", Color.ORANGE, 1, 3, 1, "", "Portée 3 : zone, touche tous les ennemis", "zone"))
+			deck.add_tile(ActionTile.new("Ranged Shot", Color.ORANGE, 1, 3, 1, "", "Range 3: zone, hits all enemies", "zone"))
 			hud.show_hand = true
 		Step.ATTACK_SINGLE:
-			_set_message("TUTO (5/6) : Attaque ciblée (portée 3). Touche l'ennemi exactement à portée 3.")
+			_set_message("TUTO (5/6): Single attack (range 3). Hits the enemy exactly at range 3.")
 			move_player_to(0)
 			spawn_enemy_at(2, 5)
 			spawn_enemy_at(3, 5)
-			deck.add_tile(ActionTile.new("Tir Ciblé", Color.MEDIUM_PURPLE, 1, 3, 1, "", "Portée 3 : ciblé, touche l'ennemi à portée 3", "single"))
+			deck.add_tile(ActionTile.new("Targeted Shot", Color.MEDIUM_PURPLE, 1, 3, 1, "", "Range 3: single, hits the enemy at range 3", "single"))
 			hud.show_hand = true
 		Step.KILL_ENEMY:
-			_set_message("TUTO (6/6) : Coup final (portée 2, droit). Achevez l'ennemi.")
+			_set_message("TUTO (6/6): Final blow (range 2, straight). Finish the enemy.")
 			move_player_to(0)
 			spawn_enemy_at(2, 1)
-			deck.add_tile(ActionTile.new("Coup Final", Color.RED, 1, 2, 1, "", "Portée 2 : droit, ennemi le plus proche", "straight"))
+			deck.add_tile(ActionTile.new("Final Blow", Color.RED, 1, 2, 1, "", "Range 2: straight, closest enemy", "straight"))
 			hud.show_hand = true
 		Step.COMPLETED:
-			_set_message("TUTORIEL TERMINÉ ! Appuyez sur [ENTRÉE] pour lancer le jeu.")
+			_set_message("TUTORIAL COMPLETE! Press [ENTER] to start the game.")
 			GameManager.finish_tutorial()
 	_redraw()
 
@@ -198,7 +198,7 @@ func try_move_player(target_index: int) -> void:
 
 func execute_queue_tutorial() -> void:
 	if deck.queue.is_empty():
-		print("Action bloquée : sélectionnez une carte d'abord !")
+		print("Action blocked: select a card first!")
 		return
 	var enemy_hit := false
 	for tile in deck.take_queue():
@@ -212,7 +212,7 @@ func execute_queue_tutorial() -> void:
 				if distance > 0 and distance <= tile.range_distance:
 					enemy.call("take_damage", tile.damage)
 					enemy_hit = true
-					print("Tuto : ennemi touché !")
+					print("Tuto: enemy hit!")
 		elif tile.is_single_target():
 			for enemy in enemies:
 				if not GridOccupancy.is_alive(enemy):
@@ -222,7 +222,7 @@ func execute_queue_tutorial() -> void:
 				if distance == tile.range_distance:
 					enemy.call("take_damage", tile.damage)
 					enemy_hit = true
-					print("Tuto : ennemi touché !")
+					print("Tuto: enemy hit!")
 		else:
 			var best_enemy: Node2D = null
 			var best_distance := -1
@@ -239,7 +239,7 @@ func execute_queue_tutorial() -> void:
 			if best_enemy != null:
 				best_enemy.call("take_damage", tile.damage)
 				enemy_hit = true
-				print("Tuto : ennemi touché !")
+				print("Tuto: enemy hit!")
 	_sync_occupancy()
 	# Remove defeated enemies so the tutorial can progress.
 	var i := enemies.size() - 1
@@ -257,7 +257,7 @@ func execute_queue_tutorial() -> void:
 		if enemies.is_empty():
 			setup_step(Step.COMPLETED)
 		else:
-			deck.add_tile(ActionTile.new("Coup Final", Color.RED, 1, 2, 1))
+			deck.add_tile(ActionTile.new("Final Blow", Color.RED, 1, 2, 1))
 	_redraw()
 
 
@@ -288,19 +288,19 @@ func _handle_move_step(event: InputEvent, current_index: int) -> void:
 			if int(player.get("current_cell_index")) == 1:
 				move_right_done = true
 		elif event.is_action_pressed("ui_left"):
-			print("Action bloquée : avancez d'abord avec [DROITE] !")
+			print("Action blocked: move forward first with [RIGHT]!")
 		return
 	if event.is_action_pressed("ui_left"):
 		try_move_player(current_index - 1)
 		if int(player.get("current_cell_index")) == 0:
 			setup_step(Step.ATTACK_CAC)
 	elif event.is_action_pressed("ui_right"):
-		print("Action bloquée : reculez maintenant avec [GAUCHE] !")
+		print("Action blocked: move back now with [LEFT]!")
 
 
 func _handle_attack_step(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right"):
-		print("Action bloquée : pas de déplacement ! Utilisez vos cartes.")
+		print("Action blocked: no moving! Use your cards.")
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_E:
 		execute_queue_tutorial()
@@ -314,7 +314,7 @@ func _handle_swap_step(event: InputEvent, current_index: int) -> void:
 		if int(player.get("current_cell_index")) >= 2:
 			setup_step(Step.ATTACK_DIST)
 	else:
-		print("Action bloquée : avancez sur l'ennemi avec [DROITE] pour faire un Swap !")
+		print("Action blocked: move onto the enemy with [RIGHT] to Swap!")
 
 
 func _handle_mouse(event: InputEventMouseButton) -> void:
