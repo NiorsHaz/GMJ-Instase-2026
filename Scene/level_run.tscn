@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://d4c6lavai4or5"]
 
 [ext_resource type="Script" uid="uid://bcnhiq4chouqa" path="res://Scripts/level_run.gd" id="1_run"]
-[ext_resource type="Texture2D" uid="uid://cly38iabtg70f" path="res://Assets/Images/Background/spit_back.png" id="2_lipx2"]
+[ext_resource type="Texture2D" uid="uid://dgbr6182d5g32" path="res://Assets/Images/Background/vers_nuit.png" id="2_lipx2"]
 
 [node name="level_run" type="Node2D" unique_id=1315762125]
 script = ExtResource("1_run")
