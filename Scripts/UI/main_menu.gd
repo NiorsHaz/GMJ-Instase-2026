@@ -5,6 +5,7 @@ extends Node2D
 const TUTORIAL_SCENE := "res://Scene/level_tutorial.tscn"
 const RUN_SCENE := "res://Scene/level_run.tscn"
 const LEXICON_SCENE := "res://Scenes/UI/lexicon.tscn"
+const CHARACTER_SELECT := "res://Scripts/UI/player_list.tscn"
 
 
 func _ready() -> void:
@@ -18,8 +19,8 @@ func _ready() -> void:
 
 
 func _on_start_pressed() -> void:
-	get_tree().change_scene_to_file(RUN_SCENE if GameManager.tutorial_done else TUTORIAL_SCENE)
-
+	#get_tree().change_scene_to_file(RUN_SCENE if GameManager.tutorial_done else TUTORIAL_SCENE)
+	get_tree().change_scene_to_file(CHARACTER_SELECT)
 
 func _on_options_pressed() -> void:
 	#get_tree().change_scene_to_file("res://Scenes/UI/Options.tscn")

@@ -4,7 +4,12 @@ extends Node2D
 ## Combat level root. It builds the battle parts, connects them,
 ## and forwards the player's input to them.
 
-const ENEMY_COUNT := 3
+const DEFAULT_ENEMY_STATS: EnemyStats = preload(
+	"res://Resources/Enemies/LOL.tres"
+)
+
+@export var enemy_count: int = 3
+@export var enemy_stats: EnemyStats = DEFAULT_ENEMY_STATS
 
 @export var cell_count: int = 6
 @export var cell_width: int = 82
@@ -24,25 +29,25 @@ func _ready() -> void:
 	_build_grid()
 	get_viewport().size_changed.connect(_on_viewport_resized)
 
-	# Get selected character
+	# Get selected character.
 	var selected_stats: PlayersStats = GameManager.selected_player
 
 	if selected_stats == null:
 		push_error("No character selected!")
 		return
 
-	# Spawn selected character
+	# Spawn selected character.
 	player = ActorFactory.spawn_player(self, grid, selected_stats)
 
 	if player == null:
 		push_error("Unable to spawn selected player!")
 		return
 
-	# Setup deck
+	# Setup deck.
 	deck.setup(_player_book())
 	deck.queue_changed.connect(_on_deck_queue_changed)
 
-	# Setup battle director
+	# Setup battle director.
 	director = BattleDirector.new()
 	director.name = "BattleDirector"
 	director.game_over_scene = game_over_scene
@@ -52,7 +57,7 @@ func _ready() -> void:
 	director.setup(grid, deck, player)
 	director.redraw_requested.connect(_redraw)
 
-	# Setup HUD
+	# Setup HUD.
 	hud = BattleHud.new()
 	hud.name = "BattleHud"
 	hud.grid = grid
@@ -62,12 +67,27 @@ func _ready() -> void:
 	hud.enemies = director.enemies
 	add_child(hud)
 
-	# Spawn enemies
-	for enemy in ActorFactory.spawn_enemies(self, grid, ENEMY_COUNT):
-		director.register_enemy(enemy)
+	# Spawn enemies.
+	_spawn_enemies()
 
 	_redraw()
 	director.start()
+
+
+func _spawn_enemies() -> void:
+	if enemy_stats == null:
+		push_error("No EnemyStats resource assigned!")
+		return
+
+	var spawned := ActorFactory.spawn_enemies(
+		self,
+		grid,
+		enemy_count,
+		enemy_stats
+	)
+
+	for enemy in spawned:
+		director.register_enemy(enemy)
 
 
 func _build_grid() -> void:

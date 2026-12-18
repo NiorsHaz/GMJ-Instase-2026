@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="EnemyStats" format=3 uid="uid://655r4adncflt"]
+
+[ext_resource type="Texture2D" uid="uid://caqlvx3glhoss" path="res://Assets/Images/Protagonists/Ennemi_2.png" id="1_vnia3"]
+[ext_resource type="Script" uid="uid://bsl6qc6urbkir" path="res://Scripts/Battle/stationary_behavior.gd" id="2_8kegi"]
+[ext_resource type="Script" uid="uid://b72a8uwdrfyvx" path="res://Scripts/enemy_dialogue.gd" id="3_12hak"]
+[ext_resource type="Script" uid="uid://cn10uboxkse7u" path="res://Scripts/Classes/enemy_stats.gd" id="4_c6vxt"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_i07iv"]
+atlas = ExtResource("1_vnia3")
+region = Rect2(0, 0, 140, 166)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_d1u03"]
+atlas = ExtResource("1_vnia3")
+region = Rect2(0, 0, 140, 166)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_mf7eg"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_i07iv")
+}],
+"loop": 1,
+"name": &"hurt",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_d1u03")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 5.0
+}]
+
+[sub_resource type="Resource" id="Resource_r5p1p"]
+script = ExtResource("2_8kegi")
+metadata/_custom_type_script = "uid://bsl6qc6urbkir"
+
+[sub_resource type="Resource" id="Resource_d7pil"]
+script = ExtResource("3_12hak")
+metadata/_custom_type_script = "uid://b72a8uwdrfyvx"
+
+[resource]
+script = ExtResource("4_c6vxt")
+name = "LMAO"
+hp = 8
+damage = 3
+behavior = SubResource("Resource_r5p1p")
+dialogue = SubResource("Resource_d7pil")
+animations = SubResource("SpriteFrames_mf7eg")
+metadata/_custom_type_script = "uid://cn10uboxkse7u"

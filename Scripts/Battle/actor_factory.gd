@@ -33,36 +33,63 @@ static func spawn_player(
 
 	return player
 
-static func spawn_enemy(parent: Node, grid: BattleGrid, index: int) -> Node2D:
+static func spawn_enemy(
+	parent: Node,
+	grid: BattleGrid,
+	index: int,
+	stats: EnemyStats = null
+) -> Node2D:
 	if parent == null or grid == null or not grid.is_inside(index):
 		return null
+
 	var enemy: Node2D = ENEMY_SCENE.instantiate()
+
 	if enemy == null:
 		return null
+
+	# Assign stats before add_child(), because add_child() triggers _ready().
+	if stats != null:
+		enemy.set("stats", stats.duplicate(true))
+
 	parent.add_child(enemy)
 	enemy.z_index = 10
 	enemy.call("setup_position", grid.actor_position(index), index)
 	grid.occupy(index, enemy)
+
 	return enemy
 
 
-static func spawn_enemies(parent: Node, grid: BattleGrid, count: int) -> Array[Node2D]:
+static func spawn_enemies(
+	parent: Node,
+	grid: BattleGrid,
+	count: int,
+	stats: EnemyStats = null
+) -> Array[Node2D]:
+
 	## Fills the free cells from the right end of the grid.
 	var spawned: Array[Node2D] = []
+
 	if grid == null:
 		return spawned
+
 	var limit := int(grid.size() / 2.0)
+
 	if count > limit:
 		print("Attention : nombre d'ennemis trop élevé (max autorisé : ", limit, "). Ajusté.")
 		count = limit
+
 	for index in range(grid.size() - 1, -1, -1):
 		if spawned.size() >= count:
 			break
+
 		if not grid.is_free(index):
 			continue
-		var enemy := spawn_enemy(parent, grid, index)
+
+		var enemy := spawn_enemy(parent, grid, index, stats)
+
 		if enemy != null:
 			spawned.append(enemy)
+
 	return spawned
 
 

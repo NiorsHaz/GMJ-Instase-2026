@@ -1,27 +1,27 @@
-
-class_name EnemyStats
 extends Resource
+class_name EnemyStats
 
-@export_group("enemy_stats")
+@export_group("Identity")
 @export var name: String = "Enemy"
-@export var desc: String = "Enemy description"
-@export var hp: int = 10
-@export var damage: int = 1
+
+@export_group("Combat")
+@export var hp: int = 4
 @export var stun: int = 0
-@export var icon: Texture2D
+@export var damage: int = 1
+
+@export_group("Movement")
+@export var move_distance: int = 1
+
+@export_group("Attack")
 @export var range_left: int = 1
 @export var range_right: int = 1
-@export_enum("straight", "single", "zone")
-var attack_scope: String = "straight"
+@export var attack_cooldown: int = 0
+
+@export_group("Behavior")
+@export var behavior: EnemyBehavior
+
+@export_group("Dialogue")
+@export var dialogue: EnemyDialogue
+
+@export_group("Visuals")
 @export var animations: SpriteFrames
-
-@export_group("enemy_type_stats")
-@export var type_name: String = "Enemy type"
-@export var type_desc: String = "Enemy type description"
-@export_enum("res_fire", "res_light", "res_water")
-var res: int = 0
-
-@export_enum("fire_hit", "water_hit", "light_hit")
-var hit_type: int = 0
-
-@export var enemy_type_icon: Texture2D

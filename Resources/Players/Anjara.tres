@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="PlayersStats" format=3 uid="uid://ti7suai3lmas"]
 
 [ext_resource type="Texture2D" uid="uid://cq5mdkqy67iq2" path="res://Assets/Images/In-game/Anjara-Sketch.png" id="1_in84n"]
-[ext_resource type="Resource" path="res://Resources/Books/StarterBook.tres" id="2_sgwbp"]
+[ext_resource type="Resource" uid="uid://dfxva37j5w31o" path="res://Resources/Books/StarterBook.tres" id="2_sgwbp"]
 [ext_resource type="Texture2D" uid="uid://b4k20unmmrdgh" path="res://Assets/Images/Protagonists/prota_2.png" id="3_q2hns"]
 [ext_resource type="Script" uid="uid://ldf5r1uwc56p" path="res://Scripts/Classes/players_stats.gd" id="4_mo88k"]
 

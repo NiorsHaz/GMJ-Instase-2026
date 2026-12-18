@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="EnemyStats" format=3 uid="uid://dt3s862cti8qo"]
+
+[ext_resource type="Texture2D" uid="uid://dc4hkeq5w17ej" path="res://Assets/Images/Protagonists/perso.png" id="1_u7bgd"]
+[ext_resource type="Script" uid="uid://c1r7vrvp5aofn" path="res://Scripts/Battle/aggressive_behavior.gd" id="2_u7bgd"]
+[ext_resource type="Script" uid="uid://b72a8uwdrfyvx" path="res://Scripts/enemy_dialogue.gd" id="3_i07iv"]
+[ext_resource type="Script" uid="uid://cn10uboxkse7u" path="res://Scripts/Classes/enemy_stats.gd" id="4_d1u03"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1naib"]
+atlas = ExtResource("1_u7bgd")
+region = Rect2(0, 0, 140, 166)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_mf7eg"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1naib")
+}],
+"loop": 1,
+"name": &"hurt",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_u7bgd")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 5.0
+}]
+
+[sub_resource type="Resource" id="Resource_vnia3"]
+script = ExtResource("2_u7bgd")
+metadata/_custom_type_script = "uid://c1r7vrvp5aofn"
+
+[sub_resource type="Resource" id="Resource_d7pil"]
+script = ExtResource("3_i07iv")
+metadata/_custom_type_script = "uid://b72a8uwdrfyvx"
+
+[resource]
+script = ExtResource("4_d1u03")
+name = "LOL"
+behavior = SubResource("Resource_vnia3")
+dialogue = SubResource("Resource_d7pil")
+animations = SubResource("SpriteFrames_mf7eg")
+metadata/_custom_type_script = "uid://cn10uboxkse7u"

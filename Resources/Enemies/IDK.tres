@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="EnemyStats" format=3 uid="uid://bj10xn685vons"]
+
+[ext_resource type="Texture2D" uid="uid://esv8fatixo7d" path="res://Assets/Images/Protagonists/ennemi_3.png" id="1_cpbgc"]
+[ext_resource type="Script" uid="uid://leww2ngj7vt" path="res://Scripts/Battle/coward_behavior_range.gd" id="2_50gau"]
+[ext_resource type="Script" uid="uid://b72a8uwdrfyvx" path="res://Scripts/enemy_dialogue.gd" id="3_b7n5b"]
+[ext_resource type="Script" uid="uid://cn10uboxkse7u" path="res://Scripts/Classes/enemy_stats.gd" id="4_q78j8"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_d7pil"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_cpbgc")
+}],
+"loop": 1,
+"name": &"hurt",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_cpbgc")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 5.0
+}]
+
+[sub_resource type="Resource" id="Resource_r5p1p"]
+script = ExtResource("2_50gau")
+metadata/_custom_type_script = "uid://leww2ngj7vt"
+
+[sub_resource type="Resource" id="Resource_gwil4"]
+script = ExtResource("3_b7n5b")
+metadata/_custom_type_script = "uid://b72a8uwdrfyvx"
+
+[resource]
+script = ExtResource("4_q78j8")
+name = "IDK"
+damage = 2
+behavior = SubResource("Resource_r5p1p")
+dialogue = SubResource("Resource_gwil4")
+animations = SubResource("SpriteFrames_d7pil")
+metadata/_custom_type_script = "uid://cn10uboxkse7u"
