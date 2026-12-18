@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://djhtfnpvmdor6"]
+
+[ext_resource type="Script" uid="uid://ba3vdpupu78np" path="res://Scripts/Battle/grid_cell.gd" id="1_cell"]
+[ext_resource type="Texture2D" uid="uid://qvj7bgmtpckt" path="res://Assets/Images/UI/Grid.png" id="2_uut4x"]
+
+[node name="GridCell" type="Node2D" unique_id=1952903323]
+script = ExtResource("1_cell")
+texture = ExtResource("2_uut4x")
+texture_color = Color(0.72, 0.75, 0.82, 0.85)
+fill_color = Color(0.45, 0.5, 0.62, 0.18)
+border_color = Color(0.4, 0.4, 0.5, 0)
+number_color = Color(1, 1, 1, 0.88)
+number_font_size = 26
+cell_skew = 20.0
+cell_gap = 10.0

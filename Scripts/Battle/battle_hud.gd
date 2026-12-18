@@ -8,8 +8,7 @@ const DEFAULT_MAX_HP := 10
 const ENEMY_HEART_SIZE := 10.0
 const ENEMY_HEART_GAP := 2.0
 
-const GRID_FILL := Color(0.15, 0.15, 0.2)
-const GRID_BORDER := Color(0.4, 0.4, 0.5)
+const GRID_CELL_SCENE := preload("res://Scene/grid_cell.tscn")
 const HEART_COLOR := Color(0.9, 0.2, 0.3)
 const HEART_EMPTY := Color(0.2, 0.2, 0.2)
 
@@ -21,6 +20,7 @@ var enemies: Array[Node2D] = []
 
 # Short flashes drawn over attacked grid cells.
 var _flashes: Dictionary = {}
+var _cell_nodes: Array[GridCell] = []
 
 # Parts to draw. The tutorial turns some of them off.
 var banner_text := ""
@@ -32,6 +32,7 @@ var show_boss_hearts := true
 
 
 func _process(delta: float) -> void:
+	_ensure_cells()
 	if _flashes.is_empty():
 		return
 	var expired: Array = []
@@ -84,21 +85,37 @@ func flash_cell(index: int, color: Color = Color(1, 0.3, 0.3, 0.55), duration: f
 	queue_redraw()
 
 
+func _ensure_cells() -> void:
+	## One GridCell scene instance per cell, created on demand.
+	if grid == null:
+		return
+	if _cell_nodes.size() == grid.size():
+		return
+	for cell in _cell_nodes:
+		if is_instance_valid(cell):
+			cell.queue_free()
+	_cell_nodes.clear()
+	for i in grid.size():
+		var cell: GridCell = GRID_CELL_SCENE.instantiate()
+		cell.name = "GridCell%d" % i
+		add_child(cell)
+		_cell_nodes.append(cell)
+
+
 func _draw_grid() -> void:
-	var font := ThemeDB.fallback_font
 	# Faint range highlights: player chanting range and enemy attack range.
 	var highlights := _collect_range_highlights()
-	for i in grid.size():
+	_ensure_cells()
+	for i in _cell_nodes.size():
+		var cell := _cell_nodes[i]
+		if not is_instance_valid(cell):
+			continue
 		var rect := layout.cell_rect(i)
-		var border_thickness := 2.0
-		if grid.occupant_at(i) != null:
-			border_thickness = 3.5
-		draw_rect(rect, GRID_FILL, true)
-		if highlights.has(i):
-			draw_rect(rect, highlights[i], true)
-		draw_rect(rect, GRID_BORDER, false, border_thickness)
-		var number_pos := rect.position + Vector2(5, 18)
-		draw_string(font, number_pos, str(i), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 1, 1, 0.3))
+		cell.position = rect.position
+		cell.cell_size = rect.size
+		cell.cell_index = i
+		cell.occupied = grid.occupant_at(i) != null
+		cell.highlight_color = highlights.get(i, Color(0, 0, 0, 0))
 		if _flashes.has(i):
 			var f: Dictionary = _flashes[i]
 			var dur := float(f["duration"])
@@ -106,7 +123,9 @@ func _draw_grid() -> void:
 			if dur > 0.0:
 				alpha = clampf(float(f["remaining"]) / dur, 0.0, 1.0)
 			var c: Color = f["color"]
-			draw_rect(rect, Color(c.r, c.g, c.b, c.a * alpha), true)
+			cell.flash_color = Color(c.r, c.g, c.b, c.a * alpha)
+		else:
+			cell.flash_color = Color(0, 0, 0, 0)
 
 
 func _collect_range_highlights() -> Dictionary:
@@ -305,7 +324,14 @@ func _draw_hearts(hp: int, max_hp: int, center_x: float, top_y: float, heart_siz
 func _get_max_hp(actor: Node, current_hp: int) -> int:
 	var max_hp = actor.get("max_health")
 	if max_hp != null:
-		return int(max_hp)
+		return maxi(1, int(max_hp))
+	# No max_health property: read the max from the actor's stats.
+	var stats = actor.get("stats")
+	if stats != null:
+		for key in ["hp", "pv_max"]:
+			var value = stats.get(key)
+			if value != null and int(value) > 0:
+				return int(value)
 	return maxi(current_hp, DEFAULT_MAX_HP)
 
 
