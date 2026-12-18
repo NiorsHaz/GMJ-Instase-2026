@@ -89,6 +89,7 @@ var _run_ended := false
 
 func _ready() -> void:
 	_build_grid()
+	_update_background()
 	get_viewport().size_changed.connect(_on_viewport_resized)
 
 	# Retrieve selected character.
@@ -470,9 +471,27 @@ func _build_grid() -> void:
 	grid.build(cell_count)
 
 
+func _update_background() -> void:
+	## Make the background cover the whole window at any resolution.
+	var bg := get_node_or_null("FinalRendu")
+	if bg == null:
+		return
+	var vp := _screen()
+	if bg is TextureRect:
+		bg.position = Vector2.ZERO
+		bg.size = vp
+	elif bg is Sprite2D:
+		if bg.texture == null:
+			return
+		var tex_size: Vector2 = bg.texture.get_size()
+		bg.position = vp / 2.0
+		var s := maxf(vp.x / tex_size.x, vp.y / tex_size.y)
+		bg.scale = Vector2(s, s)
+
+
 func _build_gold_label() -> void:
 	gold_label = Label.new()
-	gold_label.position = Vector2(20, 84)
+	gold_label.position = Vector2(_screen().x * 0.02, _screen().y * 0.13)
 	gold_label.add_theme_font_size_override("font_size", 20)
 	gold_label.add_theme_color_override("font_color", GOLD_COLOR)
 	gold_label.z_index = 30
@@ -511,18 +530,15 @@ func _screen() -> Vector2:
 
 func _on_viewport_resized() -> void:
 	var delta := layout.update_screen(_screen())
-
-	if delta == Vector2.ZERO:
-		return
-
+	_update_background()
 	if is_instance_valid(player):
 		player.global_position += delta
-
 	if is_instance_valid(director):
 		for enemy in director.enemies:
 			if is_instance_valid(enemy):
 				enemy.global_position += delta
-
+	if is_instance_valid(gold_label):
+		gold_label.position = Vector2(_screen().x * 0.02, _screen().y * 0.13)
 	_redraw()
 
 

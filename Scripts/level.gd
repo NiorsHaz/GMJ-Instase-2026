@@ -27,6 +27,7 @@ var player: Node2D = null
 
 func _ready() -> void:
 	_build_grid()
+	_update_background()
 	get_viewport().size_changed.connect(_on_viewport_resized)
 
 	# Get selected character.
@@ -99,6 +100,20 @@ func _build_grid() -> void:
 	grid.build(cell_count)
 
 
+func _update_background() -> void:
+	var bg := get_node_or_null("FinalRendu")
+	if bg == null:
+		return
+	var vp := _screen()
+	if bg is Sprite2D:
+		if bg.texture == null:
+			return
+		var tex_size: Vector2 = bg.texture.get_size()
+		bg.position = vp / 2.0
+		var s := maxf(vp.x / tex_size.x, vp.y / tex_size.y)
+		bg.scale = Vector2(s, s)
+
+
 func _player_book() -> Bookstats:
 	if not is_instance_valid(player):
 		return null
@@ -118,6 +133,7 @@ func _screen() -> Vector2:
 
 func _on_viewport_resized() -> void:
 	var delta := layout.update_screen(_screen())
+	_update_background()
 
 	if delta == Vector2.ZERO:
 		return

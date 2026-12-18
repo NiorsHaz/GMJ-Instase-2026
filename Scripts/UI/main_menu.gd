@@ -9,6 +9,8 @@ const CHARACTER_SELECT := "res://Scripts/UI/player_list.tscn"
 
 
 func _ready() -> void:
+	_update_background()
+	get_viewport().size_changed.connect(_on_viewport_resized)
 	var btn := Button.new()
 	btn.text = "Lexicon"
 	btn.position = Vector2(20, 20)
@@ -16,6 +18,27 @@ func _ready() -> void:
 		get_tree().change_scene_to_file(LEXICON_SCENE)
 	)
 	add_child(btn)
+
+
+func _screen() -> Vector2:
+	return get_viewport().get_visible_rect().size
+
+
+func _update_background() -> void:
+	var bg := get_node_or_null("Image")
+	if bg == null or not (bg is Sprite2D):
+		return
+	if bg.texture == null:
+		return
+	var vp := _screen()
+	var tex_size: Vector2 = bg.texture.get_size()
+	bg.position = vp / 2.0
+	var s := maxf(vp.x / tex_size.x, vp.y / tex_size.y)
+	bg.scale = Vector2(s, s)
+
+
+func _on_viewport_resized() -> void:
+	_update_background()
 
 
 func _on_start_pressed() -> void:

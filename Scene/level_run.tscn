@@ -8,6 +8,4 @@ script = ExtResource("1_run")
 
 [node name="FinalRendu" type="Sprite2D" parent="." unique_id=413187417]
 z_index = -1
-position = Vector2(584.8889, 323.31638)
-scale = Vector2(0.9893903, 0.98939043)
 texture = ExtResource("2_lipx2")

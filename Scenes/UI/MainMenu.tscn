@@ -32,8 +32,6 @@ font_color = Color(0, 0, 0, 1)
 script = ExtResource("1_g18y6")
 
 [node name="Image" type="Sprite2D" parent="." unique_id=1178713693]
-position = Vector2(563, 370)
-scale = Vector2(0.6637304, 0.6637304)
 texture = ExtResource("2_kl3t2")
 
 [node name="Button_manager" type="Control" parent="." unique_id=735508600]
