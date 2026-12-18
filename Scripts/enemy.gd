@@ -12,6 +12,7 @@ var ai: EnemyAI
 
 var current_cell_index: int = -1
 var health: int = 0
+var max_health: int = 0
 var current_stun: int = 0
 
 var attack_cooldown_remaining: int = 0
@@ -31,7 +32,8 @@ func _ready() -> void:
 
 	ai = EnemyAI.new()
 
-	health = stats.hp
+	max_health = maxi(1, stats.hp)
+	health = max_health
 	current_stun = stats.stun
 
 	if stats.animations != null:
@@ -222,7 +224,7 @@ func take_damage(amount: int) -> void:
 	health -= amount
 	health = maxi(0, health)
 
-	print(stats.name, " HP: ", health, "/", stats.hp)
+	print(stats.name, " HP: ", health, "/", max_health)
 
 	Vfx.hit(get_parent(), global_position, Color.WHITE)
 
