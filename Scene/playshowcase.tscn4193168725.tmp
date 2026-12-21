@@ -1,0 +1,55 @@
+[gd_scene format=3 uid="uid://j4nj24jhyu47"]
+
+[ext_resource type="Texture2D" uid="uid://b4k20unmmrdgh" path="res://Assets/Images/Protagonists/prota_2.png" id="1_n55ii"]
+[ext_resource type="Shader" uid="uid://baqine07qlgfe" path="res://Scripts/Shader/darken.gdshader" id="2_kdtdu"]
+[ext_resource type="Texture2D" uid="uid://dh23h8l583asy" path="res://Assets/Images/Protagonists/prota_1.png" id="2_x3myp"]
+[ext_resource type="Script" uid="uid://8b838tohnmc8" path="res://Scene/characterselected.gd" id="3_kdtdu"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_x3myp"]
+shader = ExtResource("2_kdtdu")
+shader_parameter/darkness = 0.5
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_kdtdu"]
+shader = ExtResource("2_kdtdu")
+shader_parameter/darkness = 0.5
+
+[node name="Panel" type="Control" unique_id=1404334569]
+layout_mode = 3
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 50.0
+offset_top = 50.0
+offset_right = -50.0
+offset_bottom = -50.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=131163910]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+
+[node name="Anajara" type="TextureRect" parent="HBoxContainer" unique_id=744274599]
+material = SubResource("ShaderMaterial_x3myp")
+layout_mode = 2
+offset_transform_enabled = true
+offset_transform_position_ratio = Vector2(0.2, 0)
+offset_transform_scale = Vector2(0.5, 0.5)
+texture = ExtResource("1_n55ii")
+expand_mode = 3
+script = ExtResource("3_kdtdu")
+
+[node name="Haja" type="TextureRect" parent="HBoxContainer" unique_id=1453634048]
+material = SubResource("ShaderMaterial_kdtdu")
+layout_mode = 2
+offset_transform_enabled = true
+offset_transform_position_ratio = Vector2(-0.2, 0)
+offset_transform_scale = Vector2(0.5, 0.5)
+texture = ExtResource("2_x3myp")
+expand_mode = 3
+
+[connection signal="mouse_entered" from="HBoxContainer/Anajara" to="HBoxContainer/Anajara" method="_on_mouse_entered"]
