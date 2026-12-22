@@ -1,62 +1,202 @@
 [gd_scene format=3 uid="uid://j4nj24jhyu47"]
 
-[ext_resource type="Texture2D" uid="uid://b4k20unmmrdgh" path="res://Assets/Images/Protagonists/prota_2.png" id="1_n55ii"]
-[ext_resource type="Shader" uid="uid://baqine07qlgfe" path="res://Scripts/Shader/darken.gdshader" id="2_kdtdu"]
-[ext_resource type="Texture2D" uid="uid://dh23h8l583asy" path="res://Assets/Images/Protagonists/prota_1.png" id="2_x3myp"]
-[ext_resource type="Script" uid="uid://8b838tohnmc8" path="res://Scene/characterselected.gd" id="3_kdtdu"]
-[ext_resource type="Resource" uid="uid://ti7suai3lmas" path="res://Resources/Players/Anjara.tres" id="4_6vepa"]
+[ext_resource type="Script" uid="uid://c6iq3disx5gv1" path="res://Scene/playshowcase.gd" id="1_showcase"]
+[ext_resource type="PackedScene" path="res://Scene/character_box.tscn" id="2_box"]
+[ext_resource type="Resource" uid="uid://ti7suai3lmas" path="res://Resources/Players/Anjara.tres" id="3_anjara"]
+[ext_resource type="Texture2D" uid="uid://b4k20unmmrdgh" path="res://Assets/Images/Protagonists/prota_2.png" id="3_kdtdu"]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_x3myp"]
-shader = ExtResource("2_kdtdu")
-shader_parameter/darkness = 0.5
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.96, 0.93, 0.85, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.2, 0.16, 0.13, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_kdtdu"]
-shader = ExtResource("2_kdtdu")
-shader_parameter/darkness = 0.5
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button_normal"]
+bg_color = Color(0.36, 0.52, 0.32, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.2, 0.16, 0.13, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
 
-[node name="Panel" type="Control" unique_id=1404334569]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button_pressed"]
+bg_color = Color(0.27, 0.4, 0.24, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.2, 0.16, 0.13, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button_hover"]
+bg_color = Color(0.45, 0.62, 0.38, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.2, 0.16, 0.13, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[node name="PlayerShowcase" type="Control" unique_id=972242173]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 50.0
-offset_top = 50.0
-offset_right = -50.0
-offset_bottom = -50.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("1_showcase")
 
-[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=131163910]
+[node name="Background" type="ColorRect" parent="." unique_id=1900243391]
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
+color = Color(0.95, 0.93, 0.87, 1)
+
+[node name="Title" type="Label" parent="." unique_id=2123323031]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 20.0
+offset_bottom = 80.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.24, 0.34, 0.22, 1)
+theme_override_font_sizes/font_size = 44
+text = "Choose your character"
+horizontal_alignment = 1
+
+[node name="Boxes" type="HBoxContainer" parent="." unique_id=1860368802]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 60.0
+grow_horizontal = 2
+grow_vertical = 2
 alignment = 1
 
-[node name="Anajara" type="TextureRect" parent="HBoxContainer" unique_id=744274599]
-material = SubResource("ShaderMaterial_x3myp")
+[node name="AnjaraBox" parent="Boxes" unique_id=1211343197 instance=ExtResource("2_box")]
 layout_mode = 2
-offset_transform_enabled = true
 offset_transform_position_ratio = Vector2(0.2, 0)
-offset_transform_scale = Vector2(0.5, 0.5)
-texture = ExtResource("1_n55ii")
-expand_mode = 3
-script = ExtResource("3_kdtdu")
-resource = ExtResource("4_6vepa")
+mouse_filter = 0
+mouse_default_cursor_shape = 2
+texture = ExtResource("3_kdtdu")
+resource = ExtResource("3_anjara")
 
-[node name="Haja" type="TextureRect" parent="HBoxContainer" unique_id=1453634048]
-material = SubResource("ShaderMaterial_kdtdu")
+[node name="EmptyBox" parent="Boxes" unique_id=1811291452 instance=ExtResource("2_box")]
 layout_mode = 2
-offset_transform_enabled = true
 offset_transform_position_ratio = Vector2(-0.2, 0)
-offset_transform_scale = Vector2(0.5, 0.5)
-texture = ExtResource("2_x3myp")
-expand_mode = 3
-script = ExtResource("3_kdtdu")
 
-[connection signal="mouse_entered" from="HBoxContainer/Anajara" to="HBoxContainer/Anajara" method="_on_mouse_entered"]
-[connection signal="mouse_exited" from="HBoxContainer/Anajara" to="HBoxContainer/Anajara" method="_on_mouse_exited"]
-[connection signal="mouse_entered" from="HBoxContainer/Haja" to="HBoxContainer/Haja" method="_on_mouse_entered"]
-[connection signal="mouse_exited" from="HBoxContainer/Haja" to="HBoxContainer/Haja" method="_on_mouse_exited"]
+[node name="Detail" type="Control" parent="." unique_id=1740644469]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="Detail" unique_id=1856422932]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.07, 0.09, 0.11, 0.75)
+
+[node name="Center" type="CenterContainer" parent="Detail" unique_id=1110371420]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Detail/Center" unique_id=807739488]
+custom_minimum_size = Vector2(760, 420)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="Margin" type="MarginContainer" parent="Detail/Center/Panel" unique_id=1615228808]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 28
+
+[node name="Content" type="HBoxContainer" parent="Detail/Center/Panel/Margin" unique_id=941003991]
+layout_mode = 2
+theme_override_constants/separation = 28
+
+[node name="Card" type="TextureRect" parent="Detail/Center/Panel/Margin/Content" unique_id=1447440802]
+custom_minimum_size = Vector2(340, 340)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Info" type="VBoxContainer" parent="Detail/Center/Panel/Margin/Content" unique_id=1223369899]
+custom_minimum_size = Vector2(320, 0)
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Name" type="Label" parent="Detail/Center/Panel/Margin/Content/Info" unique_id=1264939381]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 0.16, 0.13, 1)
+theme_override_font_sizes/font_size = 44
+text = "Character"
+
+[node name="Stats" type="Label" parent="Detail/Center/Panel/Margin/Content/Info" unique_id=36026794]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.27, 0.22, 0.18, 1)
+theme_override_font_sizes/font_size = 20
+
+[node name="Spacer" type="Control" parent="Detail/Center/Panel/Margin/Content/Info" unique_id=1924676134]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Buttons" type="HBoxContainer" parent="Detail/Center/Panel/Margin/Content/Info" unique_id=1228673827]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Confirm" type="Button" parent="Detail/Center/Panel/Margin/Content/Info/Buttons" unique_id=1683515592]
+custom_minimum_size = Vector2(150, 56)
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_button_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_button_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_button_hover")
+text = "Choose"
+
+[node name="Back" type="Button" parent="Detail/Center/Panel/Margin/Content/Info/Buttons" unique_id=55581031]
+custom_minimum_size = Vector2(150, 56)
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_button_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_button_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_button_hover")
+text = "Back"

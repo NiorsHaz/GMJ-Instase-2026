@@ -4,6 +4,7 @@
 [ext_resource type="Resource" uid="uid://dfxva37j5w31o" path="res://Resources/Books/StarterBook.tres" id="2_sgwbp"]
 [ext_resource type="Texture2D" uid="uid://b4k20unmmrdgh" path="res://Assets/Images/Protagonists/prota_2.png" id="3_q2hns"]
 [ext_resource type="Script" uid="uid://ldf5r1uwc56p" path="res://Scripts/Classes/players_stats.gd" id="4_mo88k"]
+[ext_resource type="Texture2D" uid="uid://bfs2s4aouyyt7" path="res://Assets/Images/Background/MainMenu/Anjara_Card.png" id="5_card"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_58ae2"]
 atlas = ExtResource("1_in84n")
@@ -62,3 +63,4 @@ icon = ExtResource("3_q2hns")
 animations = SubResource("SpriteFrames_r6jsd")
 book = ExtResource("2_sgwbp")
 name = "Anjara"
+card = ExtResource("5_card")
