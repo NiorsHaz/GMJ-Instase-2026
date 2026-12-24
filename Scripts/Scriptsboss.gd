@@ -7,6 +7,12 @@ signal phase_changed(phase: int)
 @export var stats: BossStats
 
 @onready var animation: AnimatedSprite2D = get_node_or_null("animation")
+@onready var action_timer: Timer = $ActionTimer
+
+@export var action_interval: float = 2.0
+
+var target_grid: BattleGrid
+var target_player: Node2D
 
 var boss_size: int = 2
 var current_cell_index: int = -1
@@ -35,6 +41,9 @@ var planned_attack_type: String = "ATTACK_QUICK"
 # --------------------------------------------------
 
 func _ready() -> void:
+	action_timer.wait_time = action_interval
+	action_timer.one_shot = false
+	action_timer.timeout.connect(_on_action_timer_timeout)
 	if stats == null:
 		push_error("BossStats n'est pas assigné.")
 		return
@@ -324,20 +333,7 @@ func move_toward_player(grid: BattleGrid) -> void:
 	for step in range(movement_distance):
 		var next_index := current_cell_index + facing_direction
 
-		if next_index < 0:
-			break
-
-		if next_index + boss_size > grid.size():
-			break
-
-		var edge_index := next_index
-
-		if facing_direction > 0:
-			edge_index = next_index + boss_size - 1
-
-		var edge_occupant = grid.occupant_at(edge_index)
-
-		if edge_occupant != null and edge_occupant != self:
+		if not grid.can_actor_occupy(next_index, boss_size, self):
 			print("Boss bloqué par un occupant.")
 			break
 
@@ -351,16 +347,11 @@ func move_toward_player(grid: BattleGrid) -> void:
 		for i in range(boss_size):
 			grid.occupy(current_cell_index + i, self)
 
-		global_position = grid.actor_position(
-			current_cell_index,
-			boss_size
-		)
+		global_position = grid.actor_position(current_cell_index, boss_size)
 
 		print(get_dialogue_movement())
 
 	print("Boss position finale : ", current_cell_index)
-
-
 # --------------------------------------------------
 # DAMAGE
 # --------------------------------------------------
@@ -420,6 +411,8 @@ func take_damage(amount: int) -> void:
 # --------------------------------------------------
 
 func die() -> void:
+	stop_action_timer()
+
 	print(get_dialogue_death())
 
 	Vfx.death(
@@ -432,3 +425,35 @@ func die() -> void:
 	print(stats.name, " vaincu ! VICTOIRE !")
 
 	queue_free()
+
+func start_action_timer(grid: BattleGrid, player: Node2D) -> void:
+	target_grid = grid
+	target_player = player
+
+	plan_next_action(target_player)
+
+	action_timer.wait_time = action_interval
+	action_timer.start()
+
+
+func stop_action_timer() -> void:
+	action_timer.stop()
+
+
+func _on_action_timer_timeout() -> void:
+	if health <= 0:
+		stop_action_timer()
+		return
+
+	if not is_instance_valid(target_grid):
+		stop_action_timer()
+		return
+
+	if not is_instance_valid(target_player):
+		stop_action_timer()
+		return
+
+	execute_prepared_action(target_grid, target_player)
+
+	if health > 0:
+		plan_next_action(target_player)

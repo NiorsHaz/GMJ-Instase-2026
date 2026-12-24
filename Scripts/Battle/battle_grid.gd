@@ -49,3 +49,17 @@ func vacate(index: int) -> void:
 func actor_position(index: int, cells_wide: int = 1) -> Vector2:
 	## Pixel position of an actor that stands on this cell.
 	return layout.actor_position(index, cells_wide)
+
+func can_actor_occupy(index: int, cells_wide: int, actor: Node) -> bool:
+	for i in range(cells_wide):
+		var target_index := index + i
+
+		if not is_inside(target_index):
+			return false
+
+		var occupant := occupant_at(target_index)
+
+		if occupant != null and occupant != actor:
+			return false
+
+	return true

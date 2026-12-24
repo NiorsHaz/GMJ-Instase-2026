@@ -52,3 +52,5 @@ stats = SubResource("Resource_46auw")
 
 [node name="animation" type="AnimatedSprite2D" parent="." unique_id=801322083]
 sprite_frames = SubResource("SpriteFrames_mjb07")
+
+[node name="ActionTimer" type="Timer" parent="." unique_id=108467760]

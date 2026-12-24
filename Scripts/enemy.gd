@@ -7,6 +7,12 @@ signal dialogue_requested(line: String, event: String)
 @export var stats: EnemyStats
 
 @onready var animation: AnimatedSprite2D = $animation
+@onready var action_timer: Timer = $ActionTimer
+
+@export var action_interval: float = 2.0
+
+var target_grid: BattleGrid
+var target_player: Node2D
 
 var ai: EnemyAI
 
@@ -26,6 +32,10 @@ var planned_action: String = "NONE"
 
 
 func _ready() -> void:
+	action_timer.wait_time = action_interval
+	action_timer.one_shot = false
+	action_timer.timeout.connect(_on_action_timer_timeout)
+
 	if stats == null:
 		push_warning("EnemyStats has not been assigned.")
 		return
@@ -43,7 +53,6 @@ func _ready() -> void:
 			animation.play("idle")
 
 	update_facing_visual()
-
 
 # --------------------------------------------------
 # INITIALIZATION
@@ -149,21 +158,19 @@ func move_away_from_player(grid: BattleGrid) -> void:
 
 
 func move_in_direction(grid: BattleGrid, direction: int) -> void:
-	var target_index: int = current_cell_index + direction
+	var target_index := current_cell_index + direction
 
-	if not grid.is_inside(target_index):
-		print(stats.name, " ne peut pas bouger (limite de grille).")
-		return
-
-	if not grid.is_free(target_index):
-		print(stats.name, " ne peut pas bouger (case occupée).")
+	if not grid.can_actor_occupy(target_index, 1, self):
+		print(stats.name, " ne peut pas bouger (case occupée ou limite).")
 		return
 
 	grid.vacate(current_cell_index)
-	grid.occupy(target_index, self)
 
 	current_cell_index = target_index
-	global_position = grid.actor_position(target_index)
+
+	grid.occupy(current_cell_index, self)
+
+	global_position = grid.actor_position(current_cell_index)
 
 
 # --------------------------------------------------
@@ -276,6 +283,8 @@ func speak(event: String) -> void:
 # --------------------------------------------------
 
 func die() -> void:
+	stop_action_timer()
+
 	speak("death")
 
 	Vfx.death(
@@ -288,3 +297,34 @@ func die() -> void:
 	print(stats.name, " est vaincu !")
 
 	queue_free()
+# --------------------------------------------------
+# REAL-TIME ACTION TIMER
+# --------------------------------------------------
+
+func start_action_timer(grid: BattleGrid, player: Node2D) -> void:
+	target_grid = grid
+	target_player = player
+
+	action_timer.wait_time = action_interval
+	action_timer.start()
+
+
+func stop_action_timer() -> void:
+	action_timer.stop()
+
+
+func _on_action_timer_timeout() -> void:
+	if health <= 0:
+		stop_action_timer()
+		return
+
+	if not is_instance_valid(target_player):
+		stop_action_timer()
+		return
+
+	var director = get_parent().get_node_or_null("BattleDirector")
+
+	if director == null:
+		return
+
+	director.request_enemy_action(self)

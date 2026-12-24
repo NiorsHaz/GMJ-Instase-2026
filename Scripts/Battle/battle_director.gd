@@ -16,6 +16,7 @@ enum Phase { ENEMIES, BOSS, ENDED }
 const BOSS_DELAY := 1.0
 const END_DELAY := 1.2
 
+var enemy_action_locked: bool = false
 var game_over_scene := ""
 var victory_scene := ""
 ## When false, the level decides what comes after an encounter (shop, boss...).
@@ -39,7 +40,14 @@ func setup(p_grid: BattleGrid, p_deck: Deck, p_player: Node2D) -> void:
 
 func start() -> void:
 	_encounter_cleared = false
-	_plan_enemies()
+
+	for enemy in enemies:
+		if not is_instance_valid(enemy):
+			continue
+
+		enemy.call("plan_next_action", player)
+		enemy.call("start_action_timer", grid, player)
+
 	redraw_requested.emit()
 
 
@@ -54,8 +62,14 @@ func begin_encounter() -> void:
 func register_enemy(enemy: Node2D) -> void:
 	if enemy == null:
 		return
+
+	if enemies.has(enemy):
+		return
+
 	enemies.append(enemy)
-	enemy.call("plan_next_action", player)
+
+	if enemy.has_method("start_action_timer"):
+		enemy.call("start_action_timer", grid, player)
 
 
 func can_act() -> bool:
@@ -70,28 +84,30 @@ func perform_move(target_index: int) -> void:
 		return
 	if not MoveResolver.resolve(grid, player, target_index):
 		return
-	_execute_enemies()
 	_after_player_action()
 
 
 func execute_player_turn() -> void:
 	if not can_act() or deck.queue.is_empty():
 		return
-	_execute_enemies()
+
 	if _player_is_dead():
 		end_game(false)
 		redraw_requested.emit()
 		return
+
 	for tile in deck.take_queue():
 		_apply_tile(tile)
+
 	_after_player_action()
 
 
 func _after_player_action() -> void:
 	GridOccupancy.sync(grid, player, enemies)
-	_plan_enemies()
+
 	deck.tick_cooldowns()
 	deck.draw_hand()
+
 	redraw_requested.emit()
 	check_end_conditions()
 
@@ -99,18 +115,18 @@ func _after_player_action() -> void:
 # ---------------------------------------------------------------
 # ENEMIES
 # ---------------------------------------------------------------
-func _execute_enemies() -> void:
-	GridOccupancy.sync(grid, player, enemies)
-	for enemy in enemies:
-		if is_instance_valid(enemy):
-			enemy.call("execute_prepared_action", grid, player)
-	GridOccupancy.sync(grid, player, enemies)
+#func _execute_enemies() -> void:
+#	GridOccupancy.sync(grid, player, enemies)
+#	for enemy in enemies:
+#		if is_instance_valid(enemy):
+#			enemy.call("execute_prepared_action", grid, player)
+#	GridOccupancy.sync(grid, player, enemies)
 
 
-func _plan_enemies() -> void:
-	for enemy in enemies:
-		if is_instance_valid(enemy):
-			enemy.call("plan_next_action", player)
+#func _plan_enemies() -> void:
+#	for enemy in enemies:
+#		if is_instance_valid(enemy):
+#			enemy.call("plan_next_action", player)
 
 
 func _apply_tile(tile: ActionTile) -> void:
@@ -234,3 +250,30 @@ func _alive_enemy_count() -> int:
 
 func _player_is_dead() -> bool:
 	return is_instance_valid(player) and int(player.get("health")) <= 0
+
+func request_enemy_action(enemy: Node2D) -> bool:
+	if enemy_action_locked:
+		return false
+
+	if not is_instance_valid(enemy):
+		return false
+
+	if not GridOccupancy.is_alive(enemy):
+		return false
+
+	enemy_action_locked = true
+
+	GridOccupancy.sync(grid, player, enemies)
+
+	enemy.call("execute_prepared_action", grid, player)
+
+	GridOccupancy.sync(grid, player, enemies)
+
+	enemy.call("plan_next_action", player)
+
+	enemy_action_locked = false
+
+	check_end_conditions()
+	redraw_requested.emit()
+
+	return true

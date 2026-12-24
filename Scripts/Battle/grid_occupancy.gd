@@ -8,19 +8,50 @@ extends RefCounted
 static func sync(grid: BattleGrid, player: Node2D, enemies: Array[Node2D]) -> void:
 	if grid == null:
 		return
-	for i in grid.size():
+
+	for i in range(grid.size()):
 		grid.vacate(i)
+
+	# Remove dead or invalid enemies.
 	for i in range(enemies.size() - 1, -1, -1):
 		if not is_alive(enemies[i]):
 			enemies.remove_at(i)
-	if is_instance_valid(player):
-		grid.occupy(int(player.get("current_cell_index")), player)
+
+	# Register player.
+	if is_alive(player):
+		occupy_actor(grid, player)
+
+	# Register enemies and boss.
 	for enemy in enemies:
-		if not is_instance_valid(enemy):
+		if not is_alive(enemy):
 			continue
-		var start_index := int(enemy.get("current_cell_index"))
-		for i in actor_size(enemy):
-			grid.occupy(start_index + i, enemy)
+
+		if not occupy_actor(grid, enemy):
+			push_warning(
+				"Collision détectée : %s ne peut pas occuper ses cases."
+				% enemy.name
+			)
+
+
+static func occupy_actor(grid: BattleGrid, actor: Node2D) -> bool:
+	var start_index := int(actor.get("current_cell_index"))
+	var size := actor_size(actor)
+
+	# Validate all cells before occupying any.
+	for i in range(size):
+		var index := start_index + i
+
+		if not grid.is_inside(index):
+			return false
+
+		if not grid.is_free(index):
+			return false
+
+	# Occupy all cells.
+	for i in range(size):
+		grid.occupy(start_index + i, actor)
+
+	return true
 
 
 # The parameter is untyped on purpose: a freed actor can still reach these
